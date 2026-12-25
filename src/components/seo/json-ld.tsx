@@ -9,20 +9,24 @@ import type {
 	WithContext,
 } from "schema-dts";
 import { BASE_URL } from "@/app/_constants/base-url";
+import { socialProfiles } from "@/app/_constants/social-profiles";
 
 const ORGANIZATION_ID = `${BASE_URL}/#organization`;
 const ORGANIZATION_LOGO: ImageObject = {
 	"@type": "ImageObject",
 	url: `${BASE_URL}/brand-icon.png`,
 };
-const ORGANIZATION_DATA: WithContext<Organization> = {
+const ORGANIZATION_DATA = {
 	"@context": "https://schema.org",
 	"@type": "Organization",
 	"@id": ORGANIZATION_ID,
-	name: "Tipiṭaka",
+	name: "Digital Buddhism",
 	url: BASE_URL,
 	logo: ORGANIZATION_LOGO,
-};
+	sameAs: Object.values(socialProfiles).flatMap((profiles) =>
+		Object.values(profiles),
+	),
+} satisfies WithContext<Organization>;
 
 function JsonLd<T extends Thing>({ data }: { data: WithContext<T> }) {
 	return <script type="application/ld+json">{JSON.stringify(data)}</script>;
@@ -77,7 +81,7 @@ export function ArticleJsonLd(props: ArticleJsonLdProps) {
 		publisher: {
 			"@type": "Organization",
 			"@id": ORGANIZATION_ID,
-			name: "Tipiṭaka",
+			name: ORGANIZATION_DATA.name,
 			logo: ORGANIZATION_LOGO,
 		},
 		datePublished: props.datePublished,
