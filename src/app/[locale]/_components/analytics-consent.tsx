@@ -57,46 +57,33 @@ export function AnalyticsConsent({
 		setConsent("rejected");
 	};
 
+	if (consent !== null) return null;
 	return (
-		<>
-			{consent === null && (
-				<div
-					className="fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:right-3 sm:w-[420px] md:bottom-5 md:right-5"
-					data-analytics-consent-banner
+		<section
+			aria-label={message.title}
+			className="fixed inset-x-0 bottom-0 z-50 flex min-h-(--consent-bar-height) items-center justify-between gap-x-4 border-t bg-background/95 px-5 py-2 backdrop-blur lg:px-10"
+			data-analytics-consent-banner
+		>
+			<p className="text-muted-foreground text-xs/normal md:text-[13px]/normal">
+				<span className="font-semibold text-foreground">{message.title}</span>{" "}
+				{message.description}{" "}
+				<Link className="underline" params={{ locale }} to="/$locale/privacy">
+					{message.privacyLink}
+				</Link>
+			</p>
+			<div className="flex shrink-0 gap-2">
+				<Button
+					onClick={handleDecline}
+					size="sm"
+					type="button"
+					variant="outline"
 				>
-					<section
-						aria-label={message.title}
-						className="rounded-xl border bg-background/95 p-4 shadow-lg backdrop-blur"
-					>
-						<p className="font-semibold text-sm md:text-base">
-							{message.title}
-						</p>
-						<p className="mt-2 text-muted-foreground text-xs md:text-sm">
-							{message.description}{" "}
-							<Link
-								className="underline"
-								params={{ locale }}
-								to="/$locale/privacy"
-							>
-								{message.privacyLink}
-							</Link>
-						</p>
-						<div className="mt-3 flex justify-end gap-2">
-							<Button
-								onClick={handleDecline}
-								size="sm"
-								type="button"
-								variant="outline"
-							>
-								{message.decline}
-							</Button>
-							<Button onClick={handleAccept} size="sm" type="button">
-								{message.accept}
-							</Button>
-						</div>
-					</section>
-				</div>
-			)}
-		</>
+					{message.decline}
+				</Button>
+				<Button onClick={handleAccept} size="sm" type="button">
+					{message.accept}
+				</Button>
+			</div>
+		</section>
 	);
 }

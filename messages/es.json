@@ -8,7 +8,7 @@
 		"canon": "Canon",
 		"inProduction": "En producción",
 		"watchVideo": "Ver el vídeo",
-		"legend": "El Tipiṭaka, sus comentarios y obras relacionadas: {count, number} caracteres.<br></br>Radios: textos originales. Aro: comentarios. Centro: el primer sermón.<br></br>Elige una línea para leer el texto de ese lugar."
+		"legend": "El Tipiṭaka, sus comentarios y obras relacionadas: {count, number} caracteres.<br></br>Radios: textos originales. Aro: comentarios. Centro: el primer sermón.<br></br>Elige una línea para leer el texto de ese lugar. Arrastra para girar la rueda."
 	},
 	"StartButton": {
 		"start": "Empezar",
@@ -165,7 +165,7 @@
 	},
 	"CookieConsent": {
 		"title": "¿Permitir cookies?",
-		"description": "Usamos cookies para ofrecer y mejorar Tipiṭaka.",
+		"description": "Usamos cookies para ofrecer y mejorar Digital Buddhism.",
 		"accept": "Permitir",
 		"decline": "No permitir",
 		"privacyLink": "Política de privacidad"

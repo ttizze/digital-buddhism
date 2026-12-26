@@ -8,7 +8,7 @@
 		"canon": "経典",
 		"inProduction": "制作中",
 		"watchVideo": "動画を見る",
-		"legend": "三蔵と注釈書など、<wbr></wbr>全文{count, number}字。<br></br>スポークが本文、<wbr></wbr>外枠が注釈、<wbr></wbr>中心が転法輪経。<br></br>線を選ぶと、<wbr></wbr>その場所のお経を読めます。"
+		"legend": "三蔵と注釈書など、<wbr></wbr>全文{count, number}字。<br></br>スポークが本文、<wbr></wbr>外枠が注釈、<wbr></wbr>中心が転法輪経。<br></br>線を選ぶと、<wbr></wbr>その場所のお経を読めます。<wbr></wbr>つかむと回せます。"
 	},
 	"StartButton": {
 		"start": "はじめる",
@@ -165,7 +165,7 @@
 	},
 	"CookieConsent": {
 		"title": "Cookieを許可しますか？",
-		"description": "Tipiṭakaではサービス提供と改善のためにCookieを使用します。",
+		"description": "Digital Buddhismではサービス提供と改善のためにCookieを使用します。",
 		"accept": "許可",
 		"decline": "許可しない",
 		"privacyLink": "プライバシーポリシー"

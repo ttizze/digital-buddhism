@@ -20,7 +20,8 @@ vi.mock("@tanstack/react-router", () => ({
 		onPointerMove,
 		params,
 		to,
-	}: Pick<ComponentProps<"a">, "onPointerLeave" | "onPointerMove"> & {
+		ref,
+	}: Pick<ComponentProps<"a">, "onPointerLeave" | "onPointerMove" | "ref"> & {
 		children: ReactNode;
 		hash?: string;
 		params: { locale: string; pageSlug?: string };
@@ -32,6 +33,7 @@ vi.mock("@tanstack/react-router", () => ({
 				.replace("$pageSlug", params.pageSlug ?? "")}${hash ? `#${hash}` : ""}`}
 			onPointerLeave={onPointerLeave}
 			onPointerMove={onPointerMove}
+			ref={ref}
 		>
 			{children}
 		</a>
@@ -41,10 +43,10 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/routes/$locale/-page-detail-data", () => ({
 	getHeadingTranslations: vi.fn(),
 }));
-// jsdom には canvas の描画がないので、どこを指しても同じ線を返す法輪に替える
+// jsdom には WebGL がないので、どこを指しても同じ場所を返す法輪に替える
 vi.mock("./canon-wheel/wheel-animation", () => ({
 	startWheelAnimation: () => ({
-		lineAt: () => 300,
+		placeAt: () => 300,
 		redraw: vi.fn(),
 		show: vi.fn(),
 		stop: vi.fn(),

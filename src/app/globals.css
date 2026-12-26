@@ -61,6 +61,19 @@
 	html[data-analytics-consent] [data-analytics-consent-banner] {
 		display: none;
 	}
+
+	/* Cookie の確認が出ている間は、その帯の分だけ下を空ける */
+	html:not([data-analytics-consent]):has([data-analytics-consent-banner]) {
+		--consent-bar-height: 6.5rem;
+
+		@media (width >= 48rem) {
+			--consent-bar-height: 3.5rem;
+		}
+
+		body {
+			padding-bottom: var(--consent-bar-height);
+		}
+	}
 }
 @theme {
 	/* フォント ------------------------------ */

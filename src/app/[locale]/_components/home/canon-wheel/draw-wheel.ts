@@ -1,214 +1,287 @@
-import {
-	HUB,
-	KNOB,
-	projectPoint,
-	projectTip,
-	RIM,
-	SPOKE_COUNT,
-	spokeAngle,
-	type WheelLine,
-	type WheelPose,
-} from "./wheel-geometry";
+import { POINTS_PER_LINE, SPOKE_COUNT, type WheelLine } from "./wheel-lines";
+import type { WheelMotion } from "./wheel-motion";
+import { EYE_DISTANCE, VIEW_RADIUS } from "./wheel-pose";
 
-export type WheelFrame = {
-	pose: WheelPose;
-	/** 各スポークの明るさの上乗せ（0〜1） */
-	lit: readonly number[];
-	/** 色を付ける線の番号と、その濃さ（0〜1） */
-	marks: ReadonlyMap<number, number>;
-	/** 区分の名前の濃さ（0〜1） */
-	names: number;
-};
+/** 赤・緑・青（0〜1） */
+export type Color = readonly [red: number, green: number, blue: number];
+export type WheelColors = { ink: Color; accent: Color };
+export type DrawWheel = (motion: WheelMotion, colors: WheelColors) => void;
 
-type WheelColors = { ink: string; accent: string; paper: string };
-
-const DIVISION_NAMES = [
-	"Vinaya",
-	"Dīgha",
-	"Majjhima",
-	"Saṃyutta",
-	"Aṅguttara",
-	"Khuddaka",
-	"Abhidhamma",
-	"Visuddhimagga",
+/** 一度に色を付けられる線の数。マウスの跡が消えるまでの分 */
+const MAX_MARKS = 12;
+/** 1点につき、位置3・向き3・進む方向3・左右・濃さ・場所・スポーク */
+const VALUES_PER_VERTEX = 13;
+const ATTRIBUTES = [
+	{ name: "aPosition", size: 3 },
+	{ name: "aNormal", size: 3 },
+	{ name: "aTangent", size: 3 },
+	{ name: "aSide", size: 1 },
+	{ name: "aWeight", size: 1 },
+	{ name: "aPlace", size: 1 },
+	{ name: "aSpoke", size: 1 },
 ];
-const LIGHT_LEVELS = 18;
-/** 線は根元側を薄く描いて、先端を際立たせる */
-const FOOT_RATIO = 0.55;
-const FOOT_ALPHA = 0.78;
-export const EDGE_ALPHA = 0.8;
-export const EDGE_RADII = [HUB.inner, HUB.outer, RIM.inner, RIM.outer];
 
-export function drawWheel(
-	context: CanvasRenderingContext2D,
-	lines: readonly WheelLine[],
-	placesPerLine: number,
-	frame: WheelFrame,
-	colors: WheelColors,
-): void {
-	context.strokeStyle = colors.ink;
-	drawEdges(context, frame);
-	drawLines(context, lines, frame);
-	drawMarks(context, lines, placesPerLine, frame, colors.accent);
-	drawNames(context, frame, colors);
-	context.globalAlpha = 1;
+/** 紙幣の彫刻のように、光の強さを線の太さで表す */
+const VERTEX_SHADER = `#version 300 es
+precision highp float;
+in vec3 aPosition, aNormal, aTangent;
+in float aSide, aWeight, aPlace, aSpoke;
+uniform vec2 uTilt;
+uniform vec3 uLight;
+uniform float uSpin, uPixels, uCarved, uWave, uOnPaper, uDimming;
+uniform bool uIsSurface;
+uniform float uLit[${SPOKE_COUNT}];
+uniform vec2 uMarks[${MAX_MARKS}];
+out float vAcross, vHalfWidth, vDensity, vMark;
+
+vec3 turn(vec3 p) {
+	p.xy = mat2(cos(uSpin), sin(uSpin), -sin(uSpin), cos(uSpin)) * p.xy;
+	p.yz = mat2(cos(uTilt.x), sin(uTilt.x), -sin(uTilt.x), cos(uTilt.x)) * p.yz;
+	p.xz = mat2(cos(uTilt.y), sin(uTilt.y), -sin(uTilt.y), cos(uTilt.y)) * p.xz;
+	return p;
+}
+const vec3 EYE = vec3(0., 0., ${EYE_DISTANCE.toFixed(4)});
+vec2 project(vec3 p) {
+	return vec2(p.x, -p.y) * EYE.z / (EYE.z - p.z) / ${VIEW_RADIUS.toFixed(4)};
 }
 
-/** 輪郭。細い線だけでも法輪の形が崩れないようにする */
-function drawEdges(
-	context: CanvasRenderingContext2D,
-	{ pose, lit }: WheelFrame,
-): void {
-	context.lineWidth = 1.1;
-	context.globalAlpha = EDGE_ALPHA - 0.35 * pose.rise;
-	for (const radius of EDGE_RADII) strokeCircle(context, pose, 0, 0, radius);
-	for (let spoke = 0; spoke < SPOKE_COUNT; spoke += 1) {
-		const [cos, sin] = [
-			Math.cos(spokeAngle(spoke)),
-			Math.sin(spokeAngle(spoke)),
-		];
-		context.globalAlpha = Math.min(
-			1,
-			EDGE_ALPHA - 0.42 * pose.rise + 0.5 * (lit[spoke] ?? 0),
-		);
-		strokeCircle(
-			context,
-			pose,
-			cos * KNOB.center,
-			sin * KNOB.center,
-			KNOB.radius,
-		);
-		const neck = projectPoint(pose, cos * RIM.outer, sin * RIM.outer, 0);
-		const knobEdge = KNOB.center - KNOB.radius;
-		const end = projectPoint(pose, cos * knobEdge, sin * knobEdge, 0);
-		context.beginPath();
-		context.moveTo(neck.x, neck.y);
-		context.lineTo(end.x, end.y);
-		context.stroke();
+void main() {
+	float radius = length(aPosition.xy);
+	float wave = exp(-pow((radius - uWave) / .06, 2.));
+	float chosen = 0., lifted = 0.;
+	for (int i = 0; i < ${MAX_MARKS}; i++) {
+		if (aPlace < 0. || uMarks[i].y <= 0.) continue;
+		float gap = aPlace - uMarks[i].x;
+		chosen = max(chosen, abs(gap) < .5 ? uMarks[i].y : 0.);
+		lifted = max(lifted, exp(-pow(gap / 2.2, 2.)) * uMarks[i].y);
 	}
+
+	vec3 normal = turn(aNormal);
+	vec3 position = turn(aPosition + aNormal * (wave * .012 + lifted * .02));
+	vec3 toLight = normalize(uLight - position);
+	vec3 toEye = normalize(EYE - position);
+	float facing = dot(normal, toEye);
+	float shine = max(dot(normal, toLight), 0.);
+	float gloss = pow(max(dot(normal, normalize(toLight + toEye)), 0.), 24.);
+	// 暗い画面では光の当たる所を、明るい画面では影になる所を太くする
+	float onDark = (.06 + pow(shine, 1.25) * .74 + pow(1. - max(facing, 0.), 3.) * .12)
+		* aWeight + gloss * .5;
+	float onPaper = clamp(
+		1.06 - (.12 + pow(shine, .85) * .98) * mix(.7, 1., aWeight) - gloss * .35, .03, 1.);
+	float level = mix(onDark, onPaper, uOnPaper) + wave * .3;
+	float lit = aSpoke < 0. ? 0. : uLit[int(aSpoke)];
+	level *= 1. - .45 * uDimming * (1. - lit);
+	// 彫り進む縁は明るい
+	float carved = smoothstep(0., 1., (uCarved - radius) * 4.);
+	level += (1. - carved) * carved * 3.;
+	level = clamp(level, .035, 1.) * smoothstep(-.05, .05, facing);
+
+	float width = uPixels * .0026 * mix(mix(.16, 1., level), 1.7, chosen) * carved;
+	vec2 start = project(position);
+	vec2 along = project(position + turn(aTangent) * .004) - start;
+	vec2 across = normalize(vec2(-along.y, along.x) + vec2(1e-9, 0.));
+	vHalfWidth = width / 2.;
+	vAcross = aSide * (vHalfWidth + 1.);
+	vDensity = max(smoothstep(0., .16, level), chosen);
+	vMark = chosen;
+	vec2 spread = uIsSurface ? vec2(0.) : across * vAcross * 2. / uPixels;
+	gl_Position = vec4(start + spread, -position.z / 2., 1.);
+}`;
+
+const FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+in float vAcross, vHalfWidth, vDensity, vMark;
+uniform vec3 uInk, uAccent;
+out vec4 color;
+
+void main() {
+	float cover = clamp(vHalfWidth - abs(vAcross) + .5, 0., 1.) * min(1., vHalfWidth * 2.);
+	float alpha = cover * mix(.55, 1., vDensity);
+	color = vec4(mix(uInk, uAccent, vMark) * alpha, alpha);
+}`;
+
+/**
+ * 法輪を描く関数を作る。線の形は最初に一度だけ GPU へ送り、あとは姿勢と光だけを渡す。
+ * 端末がシェーダーを受け付けないときは null
+ */
+export function createWheelRenderer(
+	gl: WebGL2RenderingContext,
+	sheets: readonly WheelLine[][],
+): DrawWheel | null {
+	const program = linkProgram(gl);
+	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+	const locate = (name: string) => gl.getUniformLocation(program, name);
+	const uniforms = {
+		spin: locate("uSpin"),
+		tilt: locate("uTilt"),
+		light: locate("uLight"),
+		pixels: locate("uPixels"),
+		carved: locate("uCarved"),
+		wave: locate("uWave"),
+		onPaper: locate("uOnPaper"),
+		dimming: locate("uDimming"),
+		isSurface: locate("uIsSurface"),
+		lit: locate("uLit"),
+		marks: locate("uMarks"),
+		ink: locate("uInk"),
+		accent: locate("uAccent"),
+	};
+	const surfaces = buildSurfaceIndices(sheets);
+	const strips = buildStripIndices(sheets.flat().length);
+	gl.useProgram(program);
+	gl.bindVertexArray(gl.createVertexArray());
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, buildVertices(sheets.flat()), gl.STATIC_DRAW);
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(
+		gl.ELEMENT_ARRAY_BUFFER,
+		Uint32Array.from([...surfaces, ...strips]),
+		gl.STATIC_DRAW,
+	);
+	let offset = 0;
+	for (const { name, size } of ATTRIBUTES) {
+		const location = gl.getAttribLocation(program, name);
+		gl.enableVertexAttribArray(location);
+		gl.vertexAttribPointer(
+			location,
+			size,
+			gl.FLOAT,
+			false,
+			VALUES_PER_VERTEX * Float32Array.BYTES_PER_ELEMENT,
+			offset * Float32Array.BYTES_PER_ELEMENT,
+		);
+		offset += size;
+	}
+	gl.enable(gl.BLEND);
+	gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+	gl.enable(gl.DEPTH_TEST);
+	// 面を少し奥へずらして、その上の線が欠けないようにする
+	gl.enable(gl.POLYGON_OFFSET_FILL);
+
+	return (motion, { ink, accent }) => {
+		const pixels = gl.drawingBufferWidth;
+		const marks = [...motion.marks].slice(-MAX_MARKS).flat();
+		gl.viewport(0, 0, pixels, gl.drawingBufferHeight);
+		gl.depthMask(true);
+		gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+		gl.uniform1f(uniforms.spin, motion.spin);
+		gl.uniform2fv(uniforms.tilt, motion.tilt);
+		gl.uniform3fv(uniforms.light, motion.light);
+		gl.uniform1f(uniforms.pixels, pixels);
+		gl.uniform1f(uniforms.carved, motion.carved);
+		gl.uniform1f(uniforms.wave, motion.wave);
+		gl.uniform1f(uniforms.onPaper, ink[0] < 0.5 ? 1 : 0);
+		gl.uniform1f(uniforms.dimming, Math.max(...motion.lit));
+		gl.uniform1fv(uniforms.lit, motion.lit);
+		gl.uniform2fv(
+			uniforms.marks,
+			Float32Array.from({ length: MAX_MARKS * 2 }, (_, i) => marks[i] ?? 0),
+		);
+		gl.uniform3fv(uniforms.ink, ink);
+		gl.uniform3fv(uniforms.accent, accent);
+		// 面は奥行きだけを記録し、向こう側の線を隠す
+		gl.uniform1i(uniforms.isSurface, 1);
+		gl.colorMask(false, false, false, false);
+		gl.polygonOffset(2, 4);
+		gl.drawElements(gl.TRIANGLES, surfaces.length, gl.UNSIGNED_INT, 0);
+		gl.uniform1i(uniforms.isSurface, 0);
+		gl.colorMask(true, true, true, true);
+		gl.depthMask(false);
+		gl.polygonOffset(0, 0);
+		gl.drawElements(
+			gl.TRIANGLES,
+			strips.length,
+			gl.UNSIGNED_INT,
+			surfaces.length * Uint32Array.BYTES_PER_ELEMENT,
+		);
+	};
 }
 
-function strokeCircle(
-	context: CanvasRenderingContext2D,
-	pose: WheelPose,
-	centerX: number,
-	centerY: number,
-	radius: number,
-): void {
-	const steps = Math.max(32, Math.round(radius * 240));
-	context.beginPath();
-	for (let step = 0; step < steps; step += 1) {
-		const angle = (step / steps) * Math.PI * 2;
-		const point = projectPoint(
-			pose,
-			centerX + Math.cos(angle) * radius,
-			centerY + Math.sin(angle) * radius,
-			0,
-		);
-		context.lineTo(point.x, point.y);
+function linkProgram(gl: WebGL2RenderingContext): WebGLProgram {
+	const program = gl.createProgram();
+	for (const [type, source] of [
+		[gl.VERTEX_SHADER, VERTEX_SHADER],
+		[gl.FRAGMENT_SHADER, FRAGMENT_SHADER],
+	] as const) {
+		const shader = gl.createShader(type);
+		if (!shader) continue;
+		gl.shaderSource(shader, source);
+		gl.compileShader(shader);
+		gl.attachShader(program, shader);
 	}
-	context.closePath();
-	context.stroke();
+	gl.linkProgram(program);
+	return program;
 }
 
-function drawLines(
-	context: CanvasRenderingContext2D,
-	lines: readonly WheelLine[],
-	{ pose, lit }: WheelFrame,
-): void {
-	// 数千本を1本ずつ描くと重いので、明るさの段階ごとにまとめて描く
-	const feet = Array.from({ length: LIGHT_LEVELS }, () => new Path2D());
-	const heads = Array.from({ length: LIGHT_LEVELS }, () => new Path2D());
-	const tilt = Math.sin(pose.pitch);
-	const dimming = 1 - 0.4 * Math.max(...lit);
-	for (const line of lines) {
-		const foot = projectPoint(pose, line.x, line.y, 0);
-		const tip = projectTip(pose, line, line.length);
-		// 倒れるほど、奥を暗くする
-		const distance = tilt > 0 ? 0.5 - foot.depth / (2 * tilt) : 0;
-		const shade = 1 - tilt * Math.min(1, Math.max(0, distance)) * 0.85;
-		const glow = line.spoke === null ? 0 : (lit[line.spoke] ?? 0) * 0.55;
-		const light = line.tone * shade * dimming + glow;
-		const level = Math.min(LIGHT_LEVELS - 1, Math.floor(light * LIGHT_LEVELS));
-		const middleX = foot.x + (tip.x - foot.x) * FOOT_RATIO;
-		const middleY = foot.y + (tip.y - foot.y) * FOOT_RATIO;
-		feet[level]?.moveTo(foot.x, foot.y);
-		feet[level]?.lineTo(middleX, middleY);
-		heads[level]?.moveTo(middleX, middleY);
-		heads[level]?.lineTo(tip.x, tip.y);
+/** 線を、左右に並ぶ2点ずつの帯にする。帯の幅はシェーダーが決める */
+function buildVertices(lines: readonly WheelLine[]): Float32Array<ArrayBuffer> {
+	const vertices = new Float32Array(
+		lines.length * POINTS_PER_LINE * 2 * VALUES_PER_VERTEX,
+	);
+	let cursor = 0;
+	for (const { place, spoke, points } of lines) {
+		points.forEach(({ position, normal, weight }, step) => {
+			const from = points[Math.max(0, step - 1)]?.position ?? position;
+			const to = points[step + 1]?.position ?? position;
+			const length = Math.hypot(
+				to[0] - from[0],
+				to[1] - from[1],
+				to[2] - from[2],
+			);
+			const tangent = to.map(
+				(value, axis) => (value - (from[axis] ?? 0)) / length,
+			);
+			for (const side of [-1, 1]) {
+				vertices.set(
+					[
+						...position,
+						...normal,
+						...tangent,
+						side,
+						weight,
+						place ?? -1,
+						spoke ?? -1,
+					],
+					cursor,
+				);
+				cursor += VALUES_PER_VERTEX;
+			}
+		});
 	}
-	context.lineWidth = 0.95;
-	for (let level = 0; level < LIGHT_LEVELS; level += 1) {
-		const light = (level + 1) / LIGHT_LEVELS;
-		const [foot, head] = [feet[level], heads[level]];
-		if (!foot || !head) continue;
-		context.globalAlpha = light * (FOOT_ALPHA - 0.34 * pose.rise);
-		context.stroke(foot);
-		context.globalAlpha = light;
-		context.stroke(head);
-	}
+	return vertices;
 }
 
-function drawMarks(
-	context: CanvasRenderingContext2D,
-	lines: readonly WheelLine[],
-	placesPerLine: number,
-	{ pose, marks }: WheelFrame,
-	accent: string,
-): void {
-	context.strokeStyle = accent;
-	context.lineWidth = 2;
-	for (const [mark, strength] of marks) {
-		context.globalAlpha = strength;
-		for (const line of lines) {
-			if (mark < line.index || mark >= line.index + placesPerLine) continue;
-			const foot = projectPoint(pose, line.x, line.y, 0);
-			const tip = projectTip(pose, line, line.reach);
-			context.beginPath();
-			context.moveTo(foot.x, foot.y);
-			context.lineTo(tip.x, tip.y);
-			context.stroke();
-		}
-	}
+/** 線の帯。左右の点を交互につなぐ */
+function buildStripIndices(lineCount: number): number[] {
+	return Array.from({ length: lineCount }, (_, line) =>
+		connect((step, side) => (line * POINTS_PER_LINE + step) * 2 + side),
+	).flat();
 }
 
-/** 名前は玉の外側に置く。上半分なら上、下半分なら下 */
-function drawNames(
-	context: CanvasRenderingContext2D,
-	{ pose, lit, names }: WheelFrame,
-	{ ink, paper }: WheelColors,
-): void {
-	context.font = "11.5px ui-sans-serif, system-ui, sans-serif";
-	context.textAlign = "center";
-	context.textBaseline = "middle";
-	context.lineJoin = "round";
-	context.lineWidth = 5;
-	context.strokeStyle = paper;
-	context.fillStyle = ink;
-	for (const [spoke, name] of DIVISION_NAMES.entries()) {
-		const alpha = Math.max(names * 0.62, (lit[spoke] ?? 0) * 0.95);
-		if (alpha < 0.02) continue;
-		const angle = spokeAngle(spoke);
-		const knob = projectPoint(
-			pose,
-			Math.cos(angle) * KNOB.center,
-			Math.sin(angle) * KNOB.center,
-			0,
-		);
-		const halfWidth = context.measureText(name).width / 2;
-		const knobRadius = KNOB.radius * pose.size;
-		const isBeside = Math.abs(knob.y - pose.cy) < pose.size * 0.2;
-		const outward = isBeside
-			? Math.sign(knob.x - pose.cx) * (halfWidth - knobRadius)
-			: 0;
-		const x = Math.min(
-			pose.cx * 2 - halfWidth,
-			Math.max(halfWidth, knob.x + outward),
-		);
-		const isAbove = knob.y < pose.cy - pose.size * 0.05;
-		const y = knob.y + (isAbove ? -1 : 1) * (knobRadius + 13);
-		context.globalAlpha = alpha;
-		context.strokeText(name, x, y);
-		context.fillText(name, x, y);
-	}
+/** 隣り合う線の間の面 */
+function buildSurfaceIndices(sheets: readonly WheelLine[][]): number[] {
+	let line = -1;
+	return sheets.flatMap((sheet) =>
+		sheet.flatMap((_, order) => {
+			line += 1;
+			const before = line - 1;
+			return order === 0
+				? []
+				: connect(
+						(step, side) => ((before + side) * POINTS_PER_LINE + step) * 2,
+					);
+		}),
+	);
+}
+
+/** 並んで進む2列の点の間を、三角形で埋める */
+function connect(indexOf: (step: number, side: 0 | 1) => number): number[] {
+	return Array.from({ length: POINTS_PER_LINE - 1 }, (_, step) => [
+		indexOf(step, 0),
+		indexOf(step, 1),
+		indexOf(step + 1, 0),
+		indexOf(step + 1, 0),
+		indexOf(step, 1),
+		indexOf(step + 1, 1),
+	]).flat();
 }
