@@ -24,12 +24,17 @@ function isCopyOf(copy: string, opening: string) {
 	);
 }
 
+/** 原文に文字があるのに、訳が空欄か番号だけになっているか */
+function isBlank(translation: string, source: string) {
+	return /\p{L}/u.test(source) && !/\p{L}/u.test(translation);
+}
+
 /**
  * AIの返答のうち、書き写された原文がその番号の段落と一致する訳だけを、
  * DB保存用データにする。
  *
- * AIは2行を1つの訳にまとめると、続きの番号をずらして返すことがある。
- * まとめた訳は一致しない段落の直前に付いているので、直前の訳も受け取らない。
+ * AIは2行を1つの訳にまとめると、続きの番号をずらすか、余った行を空欄や番号で埋める。
+ * まとめた訳は訳の無い段落の直前に付いているので、直前の訳も受け取らない。
  * 出だしが同じ段落が続く間は、書き写しではずれに気づけないので、さらにさかのぼる。
  */
 export function buildTranslationData(
@@ -48,9 +53,11 @@ export function buildTranslationData(
 	for (const segment of segments.toReversed()) {
 		const opening = getOpening(segment.text);
 		const translation = translations.get(segment.number);
-		const isMatched =
-			translation !== undefined && isCopyOf(translation.source, opening);
-		if (isMatched && isNextTrusted) {
+		const isTranslated =
+			translation !== undefined &&
+			isCopyOf(translation.source, opening) &&
+			!isBlank(translation.text, segment.text);
+		if (isTranslated && isNextTrusted) {
 			rows.push({
 				locale,
 				text: translation.text,
@@ -58,7 +65,7 @@ export function buildTranslationData(
 				segmentId: segment.id,
 			});
 		}
-		isNextTrusted = isMatched && (isNextTrusted || opening !== nextOpening);
+		isNextTrusted = isTranslated && (isNextTrusted || opening !== nextOpening);
 		nextOpening = opening;
 	}
 
