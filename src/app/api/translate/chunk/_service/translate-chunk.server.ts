@@ -60,11 +60,15 @@ export async function translateChunk(
 	if (remainingSegments.length > 0) {
 		logger.error("一部要素は翻訳できませんでした", {
 			pending_count: remainingSegments.length,
-			// source はAIがその番号に書き写した原文。訳が返っていなければ無い
-			pending_samples: remainingSegments.slice(0, 5).map(({ number }) => ({
-				number,
-				source: extracted.find((element) => element.number === number)?.source,
-			})),
+			// AIがその番号に返した、原文の書き写しと訳の出だし。返っていなければ無い
+			pending_samples: remainingSegments.slice(0, 5).map(({ number }) => {
+				const reply = extracted.find((element) => element.number === number);
+				return {
+					number,
+					source: reply?.source,
+					text: reply?.text.slice(0, 30),
+				};
+			}),
 		});
 		throw new Error(
 			"部分的な翻訳のみ完了し、残存要素はQueue再試行の対象です。",
