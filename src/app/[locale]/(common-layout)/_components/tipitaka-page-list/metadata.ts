@@ -40,7 +40,7 @@ const metadataByLocale = new Map([
 	],
 ]);
 
-export function getHomeMetadata(locale: string) {
+export function getTipitakaMetadata(locale: string) {
 	const { title, description } =
 		metadataByLocale.get(locale) ?? englishMetadata;
 

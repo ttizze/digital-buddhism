@@ -10,6 +10,7 @@ import { TIPITAKA_SOURCE_LOCALE } from "@/app/[locale]/_domain/tipitaka-page-vis
 import { FloatingControls } from "@/app/[locale]/(common-layout)/_components/floating-controls/floating-controls";
 import { PageContent } from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_components/page-content";
 import pageContentCss from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_components/page-content.css?url";
+import { ScrollToHeading } from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_components/scroll-to-heading";
 import { TranslationFormOnClick } from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_components/translation-form-on-click";
 import { parsePageContentBody } from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_domain/page-content-view";
 import { buildPageMetadata } from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_service/page-metadata";
@@ -94,6 +95,7 @@ function PageDetailRoute() {
 						navigationData={data.navigationData}
 						pageDetail={data.pageDetail}
 					/>
+					<ScrollToHeading />
 					<ClientOnly fallback={null}>
 						<TranslationFormOnClick />
 					</ClientOnly>

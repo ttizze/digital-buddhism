@@ -1,4 +1,15 @@
 {
+	"Home": {
+		"description": "Digital Buddhism 是一个用科技向世界传播佛陀教诲的项目。我们把佛典中的故事制作成视频和漫画，并公开其巴利语原典。",
+		"mission": "Digital Buddhism <wbr></wbr>是一个用科技<wbr></wbr>向世界<wbr></wbr>传播佛陀教诲的项目。",
+		"summary": "我们把佛典中的故事<wbr></wbr>制作成视频和漫画。<br></br>你也可以阅读<wbr></wbr>这些故事所依据的<wbr></wbr>巴利语原典。",
+		"videos": "视频",
+		"manga": "漫画",
+		"canon": "经典",
+		"inProduction": "制作中",
+		"watchVideo": "观看视频",
+		"legend": "三藏、注释书<wbr></wbr>及相关典籍，<wbr></wbr>全文共 {count, number} 个字符。<br></br>轮辐为原典，<wbr></wbr>轮圈为注释，<wbr></wbr>轮心为《转法轮经》。<br></br>选择一条线，<wbr></wbr>即可阅读该处的经文。"
+	},
 	"StartButton": {
 		"start": "开始",
 		"accessibleLabel": "登录并开始"

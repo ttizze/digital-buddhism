@@ -82,6 +82,18 @@ export function buildPageContentView(
 	data: PageContentData,
 ): PageContentViewData {
 	const { mdastJson, segments, ...pageDetail } = data.pageDetail;
+
+	return {
+		...data,
+		pageDetail,
+		body: JSON.stringify(buildPageContentBody({ mdastJson, segments })),
+	};
+}
+
+export function buildPageContentBody({
+	mdastJson,
+	segments,
+}: Pick<PageDetail, "mdastJson" | "segments">): PageContentBody {
 	const segmentsByNumber = new Map<number, SegmentForDetail>();
 	for (const segment of segments) {
 		segmentsByNumber.set(segment.number, segment);
@@ -89,16 +101,7 @@ export function buildPageContentView(
 	const nodes: ContentViewNode[] = [];
 	appendChildren(mdastJson, segmentsByNumber, nodes);
 	const titleSegment = segmentsByNumber.get(0);
-	const body: PageContentBody = [
-		titleSegment ? compactSegment(titleSegment, "") : null,
-		nodes,
-	];
-
-	return {
-		...data,
-		pageDetail,
-		body: JSON.stringify(body),
-	};
+	return [titleSegment ? compactSegment(titleSegment, "") : null, nodes];
 }
 
 export function parsePageContentBody(body: string): PageContentBody {

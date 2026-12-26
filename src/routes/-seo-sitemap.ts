@@ -31,7 +31,7 @@ export async function generateSitemapEntries(id: number) {
 	const supportedLocales = MESSAGE_LOCALES;
 	const defaultLocale = DEFAULT_MESSAGE_LOCALE;
 
-	const staticPaths = id === 0 ? ["/search"] : [];
+	const staticPaths = id === 0 ? ["", "/tipitaka", "/search"] : [];
 	const staticRoutes = staticPaths.map((route) => ({
 		url: `${BASE_URL}/${defaultLocale}${route}`,
 		lastModified: new Date(),

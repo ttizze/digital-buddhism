@@ -132,6 +132,7 @@ export default defineConfig(({ command, mode }) => {
 				".worktrees",
 				"worker-configuration.d.ts",
 				"src/routeTree.gen.ts",
+				"**/*.gen.json",
 				"src/drizzle/turso/meta",
 				"tools/oxlint/anti-slop/**",
 			],

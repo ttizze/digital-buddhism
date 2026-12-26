@@ -63,7 +63,7 @@ export const Route = createFileRoute("/")({
 	beforeLoad: async ({ location }) => {
 		const locale = await getLocale();
 		throw redirect({
-			to: "/$locale/tipitaka",
+			to: "/$locale",
 			params: { locale },
 			search: location.search,
 		});

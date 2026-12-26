@@ -7,7 +7,10 @@ import {
 	FaYoutube,
 } from "react-icons/fa6";
 import { useLocale, useTranslations } from "use-intl";
-import { socialProfiles } from "@/app/_constants/social-profiles";
+import {
+	communityLinks,
+	getSocialProfiles,
+} from "@/app/_constants/social-profiles";
 
 const networks = [
 	{ name: "Instagram", Icon: FaInstagram },
@@ -17,7 +20,7 @@ const networks = [
 
 export function Footer() {
 	const locale = useLocale();
-	const profiles = locale === "ja" ? socialProfiles.ja : socialProfiles.en;
+	const profiles = getSocialProfiles(locale);
 	const t = useTranslations("Footer");
 	return (
 		<footer className="mt-auto grid min-h-60 place-items-center px-4 py-8 text-sm text-gray-600 dark:text-gray-300">
@@ -54,7 +57,7 @@ export function Footer() {
 					<a
 						aria-label="GitHub"
 						className="transition-colors hover:text-gray-900 dark:hover:text-white"
-						href="https://github.com/ttizze/digital-buddhism"
+						href={communityLinks.GitHub}
 						rel="noopener noreferrer"
 						target="_blank"
 					>
@@ -63,7 +66,7 @@ export function Footer() {
 					<a
 						aria-label="Discord"
 						className="transition-colors hover:text-gray-900 dark:hover:text-white"
-						href="https://discord.gg/2JfhZdu9zW"
+						href={communityLinks.Discord}
 						rel="noopener noreferrer"
 						target="_blank"
 					>

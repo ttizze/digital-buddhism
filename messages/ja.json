@@ -1,4 +1,15 @@
 {
+	"Home": {
+		"description": "Digital Buddhismは、テクノロジーを使ってブッダの教えを世界に広めるプロジェクトです。仏典の話を動画や漫画にし、元になった経典も日本語で公開しています。",
+		"mission": "Digital Buddhismは、<wbr></wbr>テクノロジーを使って<wbr></wbr>ブッダの教えを<wbr></wbr>世界に広める<wbr></wbr>プロジェクトです。",
+		"summary": "仏典の話を動画や漫画にしています。<br></br>元になった経典も、<wbr></wbr>日本語で読めます。",
+		"videos": "動画",
+		"manga": "漫画",
+		"canon": "経典",
+		"inProduction": "制作中",
+		"watchVideo": "動画を見る",
+		"legend": "三蔵と注釈書など、<wbr></wbr>全文{count, number}字。<br></br>スポークが本文、<wbr></wbr>外枠が注釈、<wbr></wbr>中心が転法輪経。<br></br>線を選ぶと、<wbr></wbr>その場所のお経を読めます。"
+	},
 	"StartButton": {
 		"start": "はじめる",
 		"accessibleLabel": "ログインして始める"

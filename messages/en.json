@@ -1,4 +1,15 @@
 {
+	"Home": {
+		"description": "Digital Buddhism uses technology to spread the Buddha’s teachings around the world. We turn stories from the Buddhist canon into videos and manga, and publish the Pali texts they come from.",
+		"mission": "Digital Buddhism uses technology to spread the Buddha’s teachings around the world.",
+		"summary": "We turn stories from the Buddhist canon into videos and manga.<br></br>You can also read the Pali texts they come from.",
+		"videos": "Videos",
+		"manga": "Manga",
+		"canon": "Canon",
+		"inProduction": "In production",
+		"watchVideo": "Watch the video",
+		"legend": "The Tipiṭaka, its commentaries and related works: {count, number} characters.<br></br>Spokes: root texts. Rim: commentaries. Hub: the First Sermon.<br></br>Choose a line to read the text at that place."
+	},
 	"StartButton": {
 		"start": "Start",
 		"accessibleLabel": "Log in and start"

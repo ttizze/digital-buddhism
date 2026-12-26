@@ -29,7 +29,8 @@
 		"tipitaka": "bun run db:with-local -- bun scripts/tipitaka-import.ts",
 		"tipitaka:read-model": "bun run db:with-local -- bun scripts/tipitaka-read-model.ts",
 		"tipitaka:read-model:remote": "bun scripts/tipitaka-read-model.ts --remote",
-		"convert:romn": "bun scripts/convert-romn-to-md.ts"
+		"convert:romn": "bun scripts/convert-romn-to-md.ts",
+		"generate:canon-wheel": "bun scripts/generate-canon-wheel.ts"
 	},
 	"dependencies": {
 		"@ai-sdk/deepseek": "^3.0.39",

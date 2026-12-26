@@ -27,8 +27,12 @@ describe("TanStack Startの認証ルート登録", () => {
 	});
 });
 
-describe("復元した画面ルートの登録", () => {
-	it("/en が共通レイアウトのホーム画面へマッチする", () => {
-		expectRouteToMatch("/en", "/$locale/_common/");
-	});
+describe("公式トップと経典一覧のルート登録", () => {
+	it.each(["en", "ja"])(
+		"/%s から公式トップと経典一覧を別々に開ける",
+		(locale) => {
+			expectRouteToMatch(`/${locale}`, "/$locale/");
+			expectRouteToMatch(`/${locale}/tipitaka`, "/$locale/_common/tipitaka");
+		},
+	);
 });

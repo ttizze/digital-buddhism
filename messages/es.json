@@ -1,4 +1,15 @@
 {
+	"Home": {
+		"description": "Digital Buddhism usa la tecnología para difundir las enseñanzas de Buda por todo el mundo. Convertimos historias del canon budista en vídeos y manga, y publicamos los textos en pali de los que proceden.",
+		"mission": "Digital Buddhism usa la tecnología para difundir las enseñanzas de Buda por todo el mundo.",
+		"summary": "Convertimos historias del canon budista en vídeos y manga.<br></br>También puedes leer los textos en pali de los que proceden.",
+		"videos": "Vídeos",
+		"manga": "Manga",
+		"canon": "Canon",
+		"inProduction": "En producción",
+		"watchVideo": "Ver el vídeo",
+		"legend": "El Tipiṭaka, sus comentarios y obras relacionadas: {count, number} caracteres.<br></br>Radios: textos originales. Aro: comentarios. Centro: el primer sermón.<br></br>Elige una línea para leer el texto de ese lugar."
+	},
 	"StartButton": {
 		"start": "Empezar",
 		"accessibleLabel": "Iniciar sesión y empezar"
