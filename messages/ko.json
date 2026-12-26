@@ -8,7 +8,7 @@
 		"canon": "경전",
 		"inProduction": "제작 중",
 		"watchVideo": "영상 보기",
-		"legend": "삼장과 주석서 등 전문 {count, number}자.<br></br>바큇살은 본문, 테두리는 주석, 중심은 초전법륜경입니다.<br></br>선을 선택하면 그 자리의 경전을 읽을 수 있습니다."
+		"legend": "삼장과 주석서 등 전문 {count, number}자.<br></br>바큇살은 본문, 테두리는 주석, 중심은 초전법륜경입니다.<br></br>선을 선택하면 그 자리의 경전을 읽을 수 있습니다. 끌면 법륜을 돌릴 수 있습니다."
 	},
 	"StartButton": {
 		"start": "시작하기",
@@ -165,7 +165,7 @@
 	},
 	"CookieConsent": {
 		"title": "쿠키를 허용할까요?",
-		"description": "Tipiṭaka는 서비스 제공과 개선을 위해 Cookie를 사용합니다.",
+		"description": "Digital Buddhism은 서비스 제공과 개선을 위해 Cookie를 사용합니다.",
 		"accept": "허용",
 		"decline": "허용 안 함",
 		"privacyLink": "개인정보 처리방침"

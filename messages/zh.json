@@ -8,7 +8,7 @@
 		"canon": "经典",
 		"inProduction": "制作中",
 		"watchVideo": "观看视频",
-		"legend": "三藏、注释书<wbr></wbr>及相关典籍，<wbr></wbr>全文共 {count, number} 个字符。<br></br>轮辐为原典，<wbr></wbr>轮圈为注释，<wbr></wbr>轮心为《转法轮经》。<br></br>选择一条线，<wbr></wbr>即可阅读该处的经文。"
+		"legend": "三藏、注释书<wbr></wbr>及相关典籍，<wbr></wbr>全文共 {count, number} 个字符。<br></br>轮辐为原典，<wbr></wbr>轮圈为注释，<wbr></wbr>轮心为《转法轮经》。<br></br>选择一条线，<wbr></wbr>即可阅读该处的经文。<wbr></wbr>拖动可以转动法轮。"
 	},
 	"StartButton": {
 		"start": "开始",
@@ -165,7 +165,7 @@
 	},
 	"CookieConsent": {
 		"title": "是否允许 Cookie？",
-		"description": "我们使用 Cookie 来提供并改进 Tipiṭaka。",
+		"description": "我们使用 Cookie 来提供并改进 Digital Buddhism。",
 		"accept": "允许",
 		"decline": "不允许",
 		"privacyLink": "隐私政策"

@@ -35,7 +35,7 @@ export function HomePage() {
 	};
 
 	return (
-		<div className="grid min-h-svh break-keep text-[15px]/[1.9] tracking-[0.04em] lg:grid-cols-[35rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:px-10">
+		<div className="grid min-h-[calc(100svh-var(--consent-bar-height,0px))] break-keep text-[15px]/[1.9] tracking-[0.04em] lg:grid-cols-[35rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:px-10">
 			<OrganizationJsonLd />
 			<WebSiteJsonLd locale={locale} />
 			<HomeHeader locale={locale} />

@@ -58,8 +58,10 @@ export function FloatingControls({
 	return (
 		<div
 			className={cn(
-				"fixed bottom-4 left-1/2 -translate-x-1/2 duration-300 z-50 w-auto border rounded-full py-3 px-9 backdrop-blur-sm",
-				isVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0",
+				"fixed bottom-[calc(var(--consent-bar-height,0px)+1rem)] left-1/2 -translate-x-1/2 duration-300 z-50 w-auto border rounded-full py-3 px-9 backdrop-blur-sm",
+				isVisible
+					? "translate-y-0 opacity-100"
+					: "pointer-events-none translate-y-20 opacity-0",
 			)}
 		>
 			<div className="flex gap-6 justify-center">

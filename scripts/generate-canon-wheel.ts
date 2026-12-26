@@ -11,17 +11,9 @@ import GithubSlugger from "github-slugger";
 import { visit } from "unist-util-visit";
 import { markdownToMdastWithSegments } from "@/app/[locale]/_domain/markdown-to-mdast-with-segments";
 import {
-	EDGE_ALPHA,
-	EDGE_RADII,
-} from "@/app/[locale]/_components/home/canon-wheel/draw-wheel";
-import {
-	buildWheelLines,
-	KNOB,
-	RIM,
 	SPOKE_COUNT,
-	spokeAngle,
 	type CanonLengths,
-} from "@/app/[locale]/_components/home/canon-wheel/wheel-geometry";
+} from "@/app/[locale]/_components/home/canon-wheel/wheel-lines";
 import { removeHeader } from "./tipitaka-import/_content-pages/_pages/domain/remove-header";
 import { getContentParts } from "./tipitaka-import/_content-pages/_pages/utils/get-file-path";
 import { parseDirSegment } from "./tipitaka-import/domain/parse-dir-segment/parse-dir-segment";
@@ -159,41 +151,6 @@ function rankRuns(runs: readonly string[][]): number[] {
 	);
 }
 
-/** canvas が動き出すまでの最初の表示。寸法は frameOf が正方形に収める大きさと同じ */
-function renderWheelSvg(lengths: CanonLengths): string {
-	const scale = (value: number) => Math.round(value * 1000);
-	const pathByAlpha = new Map<number, string>();
-	const addLine = (
-		alpha: number,
-		[x1, y1]: [number, number],
-		[x2, y2]: [number, number],
-	) => {
-		const line = `M${x1} ${y1}l${x2 - x1} ${y2 - y1}`;
-		pathByAlpha.set(alpha, (pathByAlpha.get(alpha) ?? "") + line);
-	};
-	for (const { x, y, ux, uy, length, tone } of buildWheelLines(lengths, 1)) {
-		addLine(
-			tone * 0.9,
-			[scale(x), scale(y)],
-			[scale(x + ux * length), scale(y + uy * length)],
-		);
-	}
-	const circles = EDGE_RADII.map((radius) => `<circle r="${scale(radius)}"/>`);
-	for (let spoke = 0; spoke < SPOKE_COUNT; spoke += 1) {
-		const at = (radius: number): [number, number] => [
-			scale(Math.cos(spokeAngle(spoke)) * radius),
-			scale(Math.sin(spokeAngle(spoke)) * radius),
-		];
-		const [cx, cy] = at(KNOB.center);
-		circles.push(`<circle cx="${cx}" cy="${cy}" r="${scale(KNOB.radius)}"/>`);
-		addLine(EDGE_ALPHA, at(RIM.outer), at(KNOB.center - KNOB.radius));
-	}
-	const paths = [...pathByAlpha].map(
-		([alpha, path]) => `<path opacity="${alpha.toFixed(2)}" d="${path}"/>`,
-	);
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1250 -1250 2500 2500" fill="none" stroke="#000" stroke-width="3.2">${paths.join("")}<g opacity="${EDGE_ALPHA}" stroke-width="3.7">${circles.join("")}</g></svg>\n`;
-}
-
 const { pages, rings } = await readCanon();
 const passages = Object.values(rings).flat(2);
 const sermon = passages.filter(
@@ -249,7 +206,6 @@ writeFileSync(
 		anchors: places.map(({ anchor }) => anchor),
 	})}\n`,
 );
-writeFileSync(resolve("public/home/wheel.svg"), renderWheelSvg(lengths));
 console.log({
 	pages: pages.length,
 	passages: passages.length,

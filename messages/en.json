@@ -8,7 +8,7 @@
 		"canon": "Canon",
 		"inProduction": "In production",
 		"watchVideo": "Watch the video",
-		"legend": "The Tipiṭaka, its commentaries and related works: {count, number} characters.<br></br>Spokes: root texts. Rim: commentaries. Hub: the First Sermon.<br></br>Choose a line to read the text at that place."
+		"legend": "The Tipiṭaka, its commentaries and related works: {count, number} characters.<br></br>Spokes: root texts. Rim: commentaries. Hub: the First Sermon.<br></br>Choose a line to read the text at that place. Drag to turn the wheel."
 	},
 	"StartButton": {
 		"start": "Start",
@@ -165,7 +165,7 @@
 	},
 	"CookieConsent": {
 		"title": "Allow cookies?",
-		"description": "We use cookies to provide and improve Tipiṭaka.",
+		"description": "We use cookies to provide and improve Digital Buddhism.",
 		"accept": "Allow",
 		"decline": "Decline",
 		"privacyLink": "Privacy Policy"
