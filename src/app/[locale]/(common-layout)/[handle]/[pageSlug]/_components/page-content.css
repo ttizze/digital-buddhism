@@ -26,13 +26,15 @@
 
 	/* 詩の行は少し下げ、番号をその左に出す */
 	.js-content > [class*="gatha"] {
-		padding-left: 2.75rem;
+		padding-left: 2.75em;
 	}
 
+	/* 番号の字は 0.875 倍なので、字下げと同じ幅になるよう割り戻す */
 	.js-content > [class*="gatha"] > .seg-number {
 		display: inline-block;
-		min-width: 2.75rem;
-		margin-left: -2.75rem;
+		min-width: calc(2.75em / 0.875);
+		margin-left: calc(-2.75em / 0.875);
+		padding-right: 0.25em;
 		font-size: 0.875em;
 	}
 

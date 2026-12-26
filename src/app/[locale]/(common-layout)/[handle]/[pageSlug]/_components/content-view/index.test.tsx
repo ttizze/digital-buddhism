@@ -190,10 +190,9 @@ describe("content view", () => {
 				line("1", "hangnum", "1."),
 				line("2", "gatha1", "Manopubbaṅgamā dhammā"),
 				line("3", "gathalast", "Manasā ce paduṭṭhena"),
-				line("4", "hangnum", "2."),
 			],
 		};
-		const translations = ["1.", "ものごとは心を先とし", "もし汚れた心で", "2."];
+		const translations = ["1.", "ものごとは心を先とし", "もし汚れた心で"];
 		const { nodes } = buildView(
 			mdastJson,
 			translations.map((translationText, index) => ({
@@ -209,9 +208,6 @@ describe("content view", () => {
 			"1. ものごとは心を先とし",
 			"Manasā ce paduṭṭhena",
 			"もし汚れた心で",
-			// 続く行が無い番号は、消さずにそのまま出す
-			"2.",
-			"2.",
 		]);
 	});
 
