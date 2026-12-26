@@ -178,6 +178,43 @@ describe("content view", () => {
 		).toBeInTheDocument();
 	});
 
+	it("番号だけの行は独立した行にせず、続く詩の1行目に番号を添える", () => {
+		const line = (number: string, className: string, value: string) => ({
+			type: "paragraph" as const,
+			data: { hProperties: { class: className, "data-number-id": number } },
+			children: [{ type: "text" as const, value }],
+		});
+		const mdastJson: Root = {
+			type: "root",
+			children: [
+				line("1", "hangnum", "1."),
+				line("2", "gatha1", "Manopubbaṅgamā dhammā"),
+				line("3", "gathalast", "Manasā ce paduṭṭhena"),
+				line("4", "hangnum", "2."),
+			],
+		};
+		const translations = ["1.", "ものごとは心を先とし", "もし汚れた心で", "2."];
+		const { nodes } = buildView(
+			mdastJson,
+			translations.map((translationText, index) => ({
+				...segments[index]!,
+				translationText,
+			})),
+		);
+		const { container } = render(contentViewToReact({ nodes, pageId: 1 }));
+
+		const lines = [...container.querySelectorAll("p")];
+		expect(lines.map((element) => element.textContent)).toEqual([
+			"1. Manopubbaṅgamā dhammā",
+			"1. ものごとは心を先とし",
+			"Manasā ce paduṭṭhena",
+			"もし汚れた心で",
+			// 続く行が無い番号は、消さずにそのまま出す
+			"2.",
+			"2.",
+		]);
+	});
+
 	it("note・pb・bookマーカーを画面に描画しない", () => {
 		const mdastJson: Root = {
 			type: "root",

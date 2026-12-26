@@ -37,7 +37,10 @@ export function AddAndVoteTranslations({
 
 	useEffect(() => {
 		if (bestTranslationText !== undefined) {
+			// 行の頭に添えた番号は残し、訳の文字だけを入れ替える
+			const number = translationElement.querySelector(".seg-number");
 			translationElement.textContent = bestTranslationText;
+			if (number) translationElement.prepend(number);
 		}
 	}, [bestTranslationText, translationElement]);
 

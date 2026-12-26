@@ -71,6 +71,7 @@ function renderSegmentTag(
 		<SegmentElement
 			interactive={state.interactive}
 			key={key}
+			lineNumber={node[6]}
 			segment={segment}
 			tagName={tag}
 			tagProps={tagProps}

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { vi } from "vite-plus/test";
 import type { SegmentTranslation } from "@/app/api/segment-translations/_domain/segment-translations";
+import { SegmentElement } from "@/app/[locale]/(common-layout)/_components/wrap-segments/segment";
 import { AddAndVoteTranslations } from "./add-and-vote-translations";
 import { useSegmentTranslations } from "./hooks/use-segment-translations";
 
@@ -142,6 +143,42 @@ describe("AddAndVoteTranslations", () => {
 		});
 		expect(translationElement.querySelector("strong")).toBeNull();
 		expect(translationElement.querySelector("em")).toBeNull();
+	});
+
+	it("行の番号を残したまま、取得した先頭訳を本文へ反映する", async () => {
+		vi.mocked(useSegmentTranslations).mockReturnValue({
+			data: [firstTranslation],
+			error: undefined,
+			isLoading: false,
+			isValidating: false,
+			mutate: vi.fn(),
+		});
+		const { container } = render(
+			<SegmentElement
+				lineNumber="1."
+				segment={{
+					id: 10,
+					pageId: 1,
+					number: 1,
+					text: "source",
+					translationText: "old",
+				}}
+			/>,
+		);
+		const translationElement =
+			container.querySelector<HTMLElement>("[data-segment-id]");
+		if (!translationElement) throw new Error("Expected a translation line");
+
+		render(
+			<AddAndVoteTranslations
+				segmentId={10}
+				translationElement={translationElement}
+			/>,
+		);
+
+		await waitFor(() => {
+			expect(translationElement.textContent).toBe("1. first");
+		});
 	});
 
 	it("PATCHが返した最新順位を再GETせず確定状態にする", async () => {

@@ -1,5 +1,6 @@
 import type { AriaRole, ReactNode } from "react";
 import { renderGlossedChildren } from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_components/segment-glosses/render-glossed-children";
+import { attachLineNumbers } from "@/app/[locale]/_domain/attach-line-numbers";
 import type { Segment } from "@/app/[locale]/types";
 
 export type SegmentTag =
@@ -30,6 +31,8 @@ type SegmentElementProps = {
 	interactive?: boolean;
 	className?: string;
 	tagProps?: SegmentTagProps;
+	/** 法句経の「1.」のような、行の頭に添える番号 */
+	lineNumber?: string | null;
 	/** mdast経由の場合はネストされたReact要素を保持するために使用。なければsegment.textをパース */
 	children?: ReactNode;
 };
@@ -41,6 +44,7 @@ function SegmentPair({
 	interactive = true,
 	className,
 	tagProps,
+	lineNumber,
 	children,
 }: SegmentElementProps) {
 	const hasTr = segment.translationText != null;
@@ -60,6 +64,9 @@ function SegmentPair({
 		translationProps.tabIndex = 0;
 		translationProps["data-segment-id"] = segment.id;
 	}
+	const number = lineNumber && (
+		<span className="seg-number">{lineNumber} </span>
+	);
 
 	return (
 		<>
@@ -68,6 +75,7 @@ function SegmentPair({
 				className={`${className} seg-src ${hasTr ? "seg-has-tr" : ""} ${children === undefined ? "whitespace-pre-wrap" : ""}`}
 				data-number-id={segment.number}
 			>
+				{number}
 				{renderedSource}
 			</Tag>
 			{hasTr && (
@@ -77,6 +85,7 @@ function SegmentPair({
 					data-number-id={segment.number}
 					id={tagId ? `${tagId}-tr` : undefined}
 				>
+					{number}
 					{segment.translationText}
 				</Tag>
 			)}
@@ -90,20 +99,24 @@ export function SegmentElement({
 	interactive = true,
 	className,
 	tagProps,
+	lineNumber,
 	children,
 }: SegmentElementProps) {
 	const baseClassName = [tagProps?.className, className, "block seg-cv"]
 		.filter(Boolean)
 		.join(" ");
 
-	const annotations =
-		"annotations" in segment ? (segment.annotations ?? []) : [];
+	const annotations = attachLineNumbers(
+		"annotations" in segment ? (segment.annotations ?? []) : [],
+		({ annotationSegment }) => annotationSegment.text,
+	);
 
 	return (
 		<>
 			<SegmentPair
 				className={baseClassName}
 				interactive={interactive}
+				lineNumber={lineNumber}
 				segment={segment}
 				tagName={tagName}
 				tagProps={tagProps}
@@ -111,7 +124,7 @@ export function SegmentElement({
 				{children}
 			</SegmentPair>
 
-			{annotations.map(({ annotationSegment }) => {
+			{annotations.map(({ line: { annotationSegment }, lineNumber }) => {
 				const annotationType = annotationSegment.textLevel
 					? annotationSegment.textLevel.charAt(0) +
 						annotationSegment.textLevel.slice(1).toLocaleLowerCase()
@@ -121,6 +134,7 @@ export function SegmentElement({
 						className={`${baseClassName} seg-ann hidden ml-4 text-sm leading-relaxed`}
 						interactive={interactive}
 						key={`ann-${annotationSegment.id}`}
+						lineNumber={lineNumber}
 						segment={annotationSegment}
 						tagName={tagName}
 						tagProps={{

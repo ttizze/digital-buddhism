@@ -124,6 +124,37 @@ describe("SegmentElement", () => {
 		expect(container).toHaveTextContent("ann-tr");
 	});
 
+	test("番号だけの注釈は独立した行にせず、次の注釈に番号を添える", () => {
+		const makeAnnotation = (id: number, text: string, translation: string) => ({
+			annotationSegment: makeDetailSegment({
+				id,
+				number: id,
+				text,
+				textLevel: "ATTHAKATHA",
+				translationText: translation,
+			}),
+		});
+		const { container } = render(
+			<SegmentElement
+				segment={makeDetailSegment({
+					annotations: [
+						makeAnnotation(200, "5.", "5."),
+						makeAnnotation(201, "Taṃ sutvā", "それを聞いて"),
+						makeAnnotation(202, "Satthā āha", "師は言われた"),
+					],
+				})}
+			/>,
+		);
+
+		const lines = [...container.querySelectorAll(".seg-ann")];
+		expect(lines.map((element) => element.textContent)).toEqual([
+			"5. Taṃ sutvā",
+			"5. それを聞いて",
+			"Satthā āha",
+			"師は言われた",
+		]);
+	});
+
 	test("語義があっても既存の原文要素・インライン装飾・訳文を維持する", () => {
 		const segment = makeDetailSegment({
 			id: 10,
