@@ -1,6 +1,7 @@
 import type { SegmentGlossUnit } from "@/app/api/segment-glosses/_domain/segment-glosses";
 import type { List, ListItem, Nodes, Parents } from "mdast";
 import type { PageContentData } from "@/app/[locale]/(common-layout)/[handle]/[pageSlug]/_service/load-page-content-data";
+import { attachLineNumbers } from "@/app/[locale]/_domain/attach-line-numbers";
 import type {
 	PageDetail,
 	SegmentForDetail,
@@ -62,6 +63,7 @@ export type ContentViewNode =
 			className?: string | null,
 			dataNumberId?: string | number | null,
 			start?: number | null,
+			lineNumber?: string | null,
 	  ];
 
 export type PageContentBody = [
@@ -98,10 +100,26 @@ export function buildPageContentBody({
 	for (const segment of segments) {
 		segmentsByNumber.set(segment.number, segment);
 	}
-	const nodes: ContentViewNode[] = [];
-	appendChildren(mdastJson, segmentsByNumber, nodes);
+	const nodes = attachLineNumbers(
+		buildChildren(mdastJson, segmentsByNumber),
+		getLineText,
+	).map(({ line, lineNumber }) => withLineNumber(line, lineNumber));
 	const titleSegment = segmentsByNumber.get(0);
 	return [titleSegment ? compactSegment(titleSegment, "") : null, nodes];
+}
+
+/** 1行として描くノードの文字。リストなど、番号を添えられないものは空にする */
+function getLineText(node: ContentViewNode): string {
+	return Array.isArray(node) && node[2] ? contentViewText(node[1]) : "";
+}
+
+function withLineNumber(
+	node: ContentViewNode,
+	lineNumber: string | null,
+): ContentViewNode {
+	if (!Array.isArray(node) || lineNumber === null) return node;
+	const [tag, children, segment, className, dataNumberId, start] = node;
+	return [tag, children, segment, className, dataNumberId, start, lineNumber];
 }
 
 export function parsePageContentBody(body: string): PageContentBody {

@@ -266,6 +266,11 @@ export async function readPageAnnotations(
 	for (const annotations of Object.values(
 		snapshot.annotationsByTargetSegmentId,
 	)) {
+		// 作り直された段落はidが大きくなるので、idではなくページの中の行の順に並べる
+		annotations.sort(
+			({ annotationSegment: a }, { annotationSegment: b }) =>
+				a.pageId - b.pageId || a.number - b.number,
+		);
 		applyAnnotationSegmentTranslations(annotations, translations);
 	}
 	return snapshot.annotationsByTargetSegmentId;

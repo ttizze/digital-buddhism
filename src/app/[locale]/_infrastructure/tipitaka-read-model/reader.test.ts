@@ -1,12 +1,14 @@
 import { expect, it } from "vite-plus/test";
 import {
+	pageAnnotationsKey,
 	pageBaseKey,
 	pageTranslationPointerKey,
 	pageTranslationKey,
 	TIPITAKA_READ_MODEL_SCHEMA_VERSION,
+	type PageAnnotationsSnapshot,
 	type PageBaseSnapshot,
 } from "./model";
-import { readPageContentData } from "./reader.server";
+import { readPageAnnotations, readPageContentData } from "./reader.server";
 import { createKvReadModelStore, runWithTipitakaReadModelStore } from "./store";
 
 function createDeferredPageStore() {
@@ -133,6 +135,46 @@ it("遅延取得の失敗を本文Promiseから伝える", async () => {
 	} finally {
 		gate.resolve();
 	}
+});
+
+it("注釈は、段落が作られた順ではなく、ページの中の行の順に返す", async () => {
+	const line = (id: number, number: number, text: string) => ({
+		annotationSegment: {
+			id,
+			pageId: 3,
+			number,
+			text,
+			translationText: null,
+			textLevel: "ATTHAKATHA" as const,
+		},
+	});
+	const snapshot: PageAnnotationsSnapshot = {
+		schemaVersion: TIPITAKA_READ_MODEL_SCHEMA_VERSION,
+		generatedAt: "2026-01-01",
+		generation: "test",
+		translationPageIds: [],
+		annotationTypes: [],
+		annotationsByTargetSegmentId: {
+			"20": [
+				line(100, 19, "2."),
+				line(101, 21, "Atthakāmāsi me amma"),
+				line(900, 20, "Karomi te taṃ vacanaṃ"),
+			],
+		},
+	};
+	const store = createKvReadModelStore({
+		get: async (key) =>
+			key === pageAnnotationsKey("article") ? JSON.stringify(snapshot) : null,
+		put: async () => {},
+	});
+
+	const annotations = await runWithTipitakaReadModelStore(store, () =>
+		readPageAnnotations("article", "ja"),
+	);
+
+	expect(
+		annotations?.["20"]?.map(({ annotationSegment }) => annotationSegment.text),
+	).toEqual(["2.", "Karomi te taṃ vacanaṃ", "Atthakāmāsi me amma"]);
 });
 
 it("存在しない記事は本文Promiseを作らずnullを返す", async () => {
