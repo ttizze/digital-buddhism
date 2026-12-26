@@ -11,6 +11,7 @@ const logger = createServerLogger("ai-sdk-translation");
 
 const translationElementSchema = v.object({
 	number: v.number(),
+	source: v.string(),
 	text: v.string(),
 });
 

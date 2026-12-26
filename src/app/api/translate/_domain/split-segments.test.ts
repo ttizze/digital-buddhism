@@ -22,25 +22,25 @@ describe("splitSegments", () => {
 	});
 
 	it("MAX_CHUNK_SIZEを超えると2チャンクに分割される", () => {
-		// gemini-3.1-pro-preview has 30,000 char limit
-		// 50 * 600 = 30,000 (fits), next 600 would exceed 30,000
-		const many = createSegments(100, 600);
+		// gemini-3.1-pro-preview has 20,000 char limit
+		// 50 * 400 = 20,000 (fits), next 400 would exceed 20,000
+		const many = createSegments(100, 400);
 		const chunks = splitSegments(many, "gemini-3.1-pro-preview");
 		expect(chunks.length).toBe(2);
 		expect(chunks[0].length).toBe(50);
 		expect(chunks[1].length).toBe(50);
 	});
 
-	it("gemini-3.1-flash-liteは30,000文字で分割される", () => {
-		const many = createSegments(100, 600);
+	it("gemini-3.1-flash-liteは20,000文字で分割される", () => {
+		const many = createSegments(100, 400);
 		const chunks = splitSegments(many, "gemini-3.1-flash-lite");
 		expect(chunks.length).toBe(2);
 		expect(chunks[0].length).toBe(50);
 		expect(chunks[1].length).toBe(50);
 	});
 
-	it("gemini-3.7-flashは30,000文字で分割される", () => {
-		const many = createSegments(100, 600);
+	it("gemini-3.7-flashは20,000文字で分割される", () => {
+		const many = createSegments(100, 400);
 		const chunks = splitSegments(many, "gemini-3.7-flash");
 		expect(chunks.length).toBe(2);
 		expect(chunks[0].length).toBe(50);

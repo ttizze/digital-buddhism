@@ -5,10 +5,19 @@ export type SegmentElement = {
 	text: string;
 };
 
-/** 翻訳結果の要素（idなし、number と翻訳後 text のペア） */
+/** 翻訳結果の要素（source は、訳した原文の出だしをAIに書き写させたもの） */
 export type TranslatedElement = {
 	number: number;
+	source: string;
 	text: string;
+};
+
+/** DBへ保存する訳 */
+export type SegmentTranslationData = {
+	locale: string;
+	text: string;
+	userId: string;
+	segmentId: number;
 };
 
 /** 翻訳ジョブのオーケストレーターへ渡すパラメータ */

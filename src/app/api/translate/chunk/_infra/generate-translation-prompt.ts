@@ -39,20 +39,25 @@ Important instructions:
         "type": "integer",
         "minimum": 0
       },
+      "source": {
+        "type": "string"
+      },
       "text": {
         "type": "string",
         "minLength": 1
       }
     },
-    "required": ["number", "text"]
+    "required": ["number", "source", "text"]
   }
 }
 
 - The "number" must exactly match the input value for each item (do not renumber). 0 is valid and typically used for titles.
+- The "source" must be the first eight words of that item's input text, copied exactly as written (the whole text if it is shorter). Copy it first, then translate that same item into "text".
+- Translate every item on its own. Even when a sentence or verse continues into the next item, give each item its own translation. Never merge items or put a translation under another item's number.
 - The "text" should be a string containing the translation. If a paragraph consists of multiple sentences, include all sentences in a single string.
 - Ensure that each "text" field contains at least one character.
 - Maintain the original array structure and order as provided in the input. Output exactly one object for each input item.
-- DO NOT output incomplete objects or bare strings like "1230" or "1231". Each array element MUST be a complete object with both "number" and "text" properties.
+- DO NOT output incomplete objects or bare strings like "1230" or "1231". Each array element MUST be a complete object with "number", "source" and "text" properties.
 - Output ONLY the translated JSON array. No additional text or explanations.
 - Preserve and output newline characters (\\n) as they are. It is important to maintain line breaks within the text.
 
@@ -63,10 +68,12 @@ Translate to ${targetLocale} and output in the following format:
 [
   {
     "number": 0,
+    "source": "First eight words of item 0",
     "text": "Translated text for item 0"
   },
   {
     "number": 1,
+    "source": "First eight words of item 1",
     "text": "Translated text \\n for item 1"
   },
   ...

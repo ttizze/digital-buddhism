@@ -77,8 +77,8 @@ describe("translateChunk", () => {
 		// Gemini APIのモック（正常レスポンス）
 		vi.mocked(getGeminiModelResponse).mockResolvedValue(`
       [
-        {"number": 0, "text": "こんにちは"},
-        {"number": 1, "text": "世界"}
+        {"number": 0, "source": "Hello", "text": "こんにちは"},
+        {"number": 1, "source": "World", "text": "世界"}
       ]
     `);
 
@@ -107,8 +107,8 @@ describe("translateChunk", () => {
 		const { page, segments } = await setupTranslationTest();
 		vi.mocked(getGeminiModelResponse).mockResolvedValue(`
 			[
-				{"number": 0, "text": "こんにちは"},
-				{"number": 1, "text": "世界"}
+				{"number": 0, "source": "Hello", "text": "こんにちは"},
+				{"number": 1, "source": "World", "text": "世界"}
 			]
 		`);
 		const chunk = segments.map((segment) => ({
@@ -141,6 +141,76 @@ describe("translateChunk", () => {
 			.where("locale", "=", "ja")
 			.execute();
 		expect(saved).toHaveLength(2);
+	});
+
+	it("訳の番号がずれて返った場合、一致した訳だけを保存し、残りは再配信で訳し直す", async () => {
+		const { page, segments } = await setupTranslationTest({
+			segments: [
+				{
+					number: 103,
+					text: "Puttadārā  disā pacchā, mittāmaccā ca uttarā.",
+					textAndOccurrenceHash: "hash103",
+				},
+				{
+					number: 104,
+					text: "‘‘Dāsakammakarā heṭṭhā, uddhaṃ samaṇabrāhmaṇā;",
+					textAndOccurrenceHash: "hash104",
+				},
+				{
+					number: 105,
+					text: "Etā disā namasseyya, alamatto kule gihī.",
+					textAndOccurrenceHash: "hash105",
+				},
+				{
+					number: 106,
+					text: "‘‘Paṇḍito sīlasampanno, saṇho ca paṭibhānavā;",
+					textAndOccurrenceHash: "hash106",
+				},
+			],
+		});
+		vi.mocked(getGeminiModelResponse).mockResolvedValueOnce(`
+				[
+					{"number": 103, "source": "Puttadārā disā pacchā, mittāmaccā ca uttarā", "text": "妻子は西方である"},
+					{"number": 104, "source": "Dāsakammakarā heṭṭhā, uddhaṃ samaṇabrāhmaṇā", "text": "奴僕は下方であり、これらの方角を礼拝すべきである"},
+					{"number": 105, "source": "Paṇḍito sīlasampanno, saṇho ca paṭibhānavā", "text": "賢明で戒を具え"},
+					{"number": 106, "source": "（繰り返し）", "text": "（繰り返し）"}
+				]
+			`).mockResolvedValueOnce(`
+				[
+					{"number": 104, "source": "Dāsakammakarā heṭṭhā, uddhaṃ samaṇabrāhmaṇā", "text": "奴僕は下方であり"},
+					{"number": 105, "source": "Etā disā namasseyya, alamatto kule gihī", "text": "これらの方角を礼拝すべきである"},
+					{"number": 106, "source": "Paṇḍito sīlasampanno, saṇho ca paṭibhānavā", "text": "賢明で戒を具え"}
+				]
+			`);
+		const translate = () =>
+			translateChunk(
+				"gemini-3.1-flash-lite",
+				segments.map(({ id, number, text }) => ({ id, number, text })),
+				"ja",
+				page.id,
+				"Test Page",
+				"",
+			);
+		const getSavedTexts = async () => {
+			const rows = await db
+				.selectFrom("segmentTranslations")
+				.innerJoin("segments", "segments.id", "segmentTranslations.segmentId")
+				.select(["segments.number", "segmentTranslations.text"])
+				.orderBy("segments.number")
+				.execute();
+			return rows.map(({ number, text }) => [number, text]);
+		};
+
+		await expect(translate()).rejects.toThrow();
+		expect(await getSavedTexts()).toEqual([[103, "妻子は西方である"]]);
+
+		await translate();
+		expect(await getSavedTexts()).toEqual([
+			[103, "妻子は西方である"],
+			[104, "奴僕は下方であり"],
+			[105, "これらの方角を礼拝すべきである"],
+			[106, "賢明で戒を具え"],
+		]);
 	});
 
 	it("Geminiが空レスポンスを返した場合、Queue再試行用のエラーになり翻訳を保存しない", async () => {
@@ -199,8 +269,8 @@ describe("translateChunk", () => {
 		// Gemini APIのモック（正常レスポンス）
 		vi.mocked(getGeminiModelResponse).mockResolvedValue(
 			`[
-				{"number": 0, "text": "こんにちは"},
-				{"number": 1, "text": "世界"}
+				{"number": 0, "source": "Hello", "text": "こんにちは"},
+				{"number": 1, "source": "World", "text": "世界"}
 			]`,
 		);
 
@@ -244,8 +314,8 @@ describe("translateChunk", () => {
 		// Gemini APIのモック（正常レスポンス）
 		vi.mocked(getGeminiModelResponse).mockResolvedValue(
 			`[
-				{"number": 0, "text": "こんにちは"},
-				{"number": 1, "text": "世界"}
+				{"number": 0, "source": "Hello", "text": "こんにちは"},
+				{"number": 1, "source": "World", "text": "世界"}
 			]`,
 		);
 

@@ -57,6 +57,7 @@
 - 翻訳ジョブを作成し、進捗とステータスを管理する
 - ステータス: `PENDING` / `IN_PROGRESS` / `COMPLETED` / `FAILED`
 - 翻訳処理は `TRANSLATION_QUEUE` Cloudflare Queue を経由して実行する
+- AIには訳と一緒に原文の出だしを書き写させ、その番号の原文と一致した訳だけを保存する。残りは未翻訳としてQueueで再試行する
 - 翻訳による変更はDB triggerでread model projection jobへ積み、KVへ反映する
 
 ### ファイルアップロード

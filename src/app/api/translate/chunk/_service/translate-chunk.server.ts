@@ -4,10 +4,11 @@ import {
 	ensurePageLocaleTranslationProof,
 	getOrCreateAIUser,
 	getTranslatedSegmentIds,
+	insertSegmentTranslations,
 } from "../_db/mutations.server";
+import { buildTranslationData } from "../_domain/build-translation-data";
 import { extractTranslations } from "../_domain/extract-translations";
 import { getTranslatedText } from "./get-translated-text.server";
-import { saveTranslations } from "./save-translations.server";
 
 const logger = createServerLogger("translate-chunk");
 
@@ -37,27 +38,33 @@ export async function translateChunk(
 		title,
 		translationContext,
 	);
-	const partialTranslations = extractTranslations(translatedText);
+	const extracted = extractTranslations(translatedText);
+	const translations = buildTranslationData(
+		extracted,
+		pendingSegments,
+		targetLocale,
+		aiUserId,
+	);
 
-	if (partialTranslations.length > 0) {
-		await saveTranslations(
-			partialTranslations,
-			pendingSegments,
-			targetLocale,
-			aiUserId,
-		);
+	if (translations.length > 0) {
+		await insertSegmentTranslations(translations);
 		await ensurePageLocaleTranslationProof(pageId, targetLocale);
 	}
 
-	const translatedNumbers = new Set(
-		partialTranslations.map((translation) => translation.number),
+	const savedSegmentIds = new Set(
+		translations.map((translation) => translation.segmentId),
 	);
-	const remainingCount = pendingSegments.filter(
-		(segment) => !translatedNumbers.has(segment.number),
-	).length;
-	if (remainingCount > 0) {
+	const remainingSegments = pendingSegments.filter(
+		(segment) => !savedSegmentIds.has(segment.id),
+	);
+	if (remainingSegments.length > 0) {
 		logger.error("一部要素は翻訳できませんでした", {
-			pending_count: remainingCount,
+			pending_count: remainingSegments.length,
+			// source はAIがその番号に書き写した原文。訳が返っていなければ無い
+			pending_samples: remainingSegments.slice(0, 5).map(({ number }) => ({
+				number,
+				source: extracted.find((element) => element.number === number)?.source,
+			})),
 		});
 		throw new Error(
 			"部分的な翻訳のみ完了し、残存要素はQueue再試行の対象です。",
