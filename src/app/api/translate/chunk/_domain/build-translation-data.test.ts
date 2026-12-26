@@ -62,10 +62,15 @@ describe("buildTranslationData", () => {
 		expect(result).toEqual({ 103: "妻子は西方" });
 	});
 
-	it("訳が返らなかった段落があるとき、その直前のほかは返す", () => {
+	it.each<[string, Reply[]]>([
+		["返らなかった", []],
+		["空欄だった", [[105, "Etā disā namasseyya, alamatto", ""]]],
+		["番号だけだった", [[105, "Etā disā namasseyya, alamatto", "319."]]],
+	])("訳が%s段落があるとき、その直前のほかは返す", (_, untranslated) => {
 		const result = getSavedTexts(verse, [
 			[103, "Puttadārā disā pacchā, mittāmaccā ca uttarā.", "妻子は西方"],
 			[104, "‘‘Dāsakammakarā heṭṭhā, uddhaṃ", "奴僕は下方、方角を拝め"],
+			...untranslated,
 			[106, "‘‘Paṇḍito sīlasampanno, saṇho ca", "賢明で戒を具え"],
 			[107, "Nivātavutti atthaddho, tādiso", "その者は名声を得る"],
 		]);
