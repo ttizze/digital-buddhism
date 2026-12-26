@@ -4,7 +4,7 @@ import type { TranslatedElement } from "../../types";
 
 const logger = createServerLogger("extract-translations");
 const translationsSchema = v.array(
-	v.object({ number: v.number(), text: v.string() }),
+	v.object({ number: v.number(), source: v.string(), text: v.string() }),
 );
 
 const parseJsonTranslations = (text: string): TranslatedElement[] | null => {
@@ -35,19 +35,17 @@ export function extractTranslations(text: string): TranslatedElement[] {
 		});
 	}
 
-	const translations: TranslatedElement[] = [];
-	const regex =
-		/{\s*"number"\s*:\s*(\d+)\s*,\s*"text"\s*:\s*"((?:\\.|[^"\\])*)"\s*}/g;
-	let match = regex.exec(text);
-	while (match !== null) {
-		const numberText = match[1];
-		const raw = match[2];
-		if (!numberText || raw === undefined) continue;
-		const number = Number.parseInt(numberText, 10);
-		const decoded = decodeJsonString(raw);
-		translations.push({ number, text: decoded });
-		match = regex.exec(text);
-	}
+	const elements = text.matchAll(
+		/{\s*"number"\s*:\s*(\d+)\s*,\s*"source"\s*:\s*"((?:\\.|[^"\\])*)"\s*,\s*"text"\s*:\s*"((?:\\.|[^"\\])*)"\s*}/g,
+	);
+	const translations = Array.from(
+		elements,
+		([, number, source = "", translation = ""]) => ({
+			number: Number(number),
+			source: decodeJsonString(source),
+			text: decodeJsonString(translation),
+		}),
+	);
 
 	logger.debug("Regex fallback extraction completed", {
 		extracted_count: translations.length,

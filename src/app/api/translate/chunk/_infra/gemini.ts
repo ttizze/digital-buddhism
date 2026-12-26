@@ -55,9 +55,10 @@ export async function getGeminiModelResponse({
 					type: "object",
 					properties: {
 						number: { type: "integer", minimum: 0 },
+						source: { type: "string" },
 						text: { type: "string", minLength: 1 },
 					},
-					required: ["number", "text"],
+					required: ["number", "source", "text"],
 				},
 			},
 			maxOutputTokens: MAX_OUTPUT_TOKENS,

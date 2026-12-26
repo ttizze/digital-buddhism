@@ -4,6 +4,7 @@ import type {
 	TranslationProofStatus,
 	TranslationStatus,
 } from "@/drizzle/types";
+import type { SegmentTranslationData } from "../../types";
 
 const TRANSLATION_CHUNK_LEASE_MS = 15 * 60 * 1000;
 
@@ -164,13 +165,6 @@ export async function setTranslationProgress(
 		.where("status", "not in", ["COMPLETED", "FAILED"])
 		.execute();
 }
-
-type SegmentTranslationData = {
-	locale: string;
-	text: string;
-	userId: string;
-	segmentId: number;
-};
 
 export async function insertSegmentTranslations(
 	data: readonly SegmentTranslationData[],

@@ -1,8 +1,36 @@
-import type { SegmentElement, TranslatedElement } from "../../types";
+import type {
+	SegmentElement,
+	SegmentTranslationData,
+	TranslatedElement,
+} from "../../types";
+
+/** となり合う段落を見分けるために比べる、出だしの文字数 */
+const OPENING_LENGTH = 20;
+/** 書き写しとして認める最短の文字数（原文がこれより短ければ全文） */
+const MIN_COPY_LENGTH = 8;
+
+/** 記号・空白・発音記号の違いを除いた出だし。文字の無い段落は数字で比べる */
+function getOpening(text: string) {
+	const plain = text.normalize("NFKD").toLowerCase();
+	const letters = plain.replace(/\P{L}/gu, "");
+	return (letters || plain.replace(/\P{N}/gu, "")).slice(0, OPENING_LENGTH);
+}
+
+function isCopyOf(copy: string, opening: string) {
+	const copied = getOpening(copy);
+	return (
+		opening.startsWith(copied) &&
+		copied.length >= Math.min(opening.length, MIN_COPY_LENGTH)
+	);
+}
 
 /**
- * 翻訳結果(extracted)とセグメント(segments)を突き合わせて
- * DB保存用データを作成する
+ * AIの返答のうち、書き写された原文がその番号の段落と一致する訳だけを、
+ * DB保存用データにする。
+ *
+ * AIは2行を1つの訳にまとめると、続きの番号をずらして返すことがある。
+ * まとめた訳は一致しない段落の直前に付いているので、直前の訳も受け取らない。
+ * 出だしが同じ段落が続く間は、書き写しではずれに気づけないので、さらにさかのぼる。
  */
 export function buildTranslationData(
 	extracted: readonly TranslatedElement[],
@@ -10,14 +38,29 @@ export function buildTranslationData(
 	locale: string,
 	userId: string,
 ) {
-	const map = new Map(segments.map((s) => [s.number, s.id]));
+	const translations = new Map(
+		extracted.map((element) => [element.number, element]),
+	);
+	const rows: SegmentTranslationData[] = [];
+	let nextOpening = "";
+	let isNextTrusted = true;
 
-	return extracted.flatMap((el) => {
-		const segmentId = map.get(el.number);
-		if (!segmentId) {
-			console.error(`segment #${el.number} not found (${el.text})`);
-			return [];
+	for (const segment of segments.toReversed()) {
+		const opening = getOpening(segment.text);
+		const translation = translations.get(segment.number);
+		const isMatched =
+			translation !== undefined && isCopyOf(translation.source, opening);
+		if (isMatched && isNextTrusted) {
+			rows.push({
+				locale,
+				text: translation.text,
+				userId,
+				segmentId: segment.id,
+			});
 		}
-		return [{ locale, text: el.text, userId, segmentId }];
-	});
+		isNextTrusted = isMatched && (isNextTrusted || opening !== nextOpening);
+		nextOpening = opening;
+	}
+
+	return rows.toReversed();
 }
