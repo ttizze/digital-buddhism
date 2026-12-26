@@ -199,7 +199,8 @@ function PlaceName({ locale, place }: { locale: string; place: CanonPlace }) {
 		>
 			<span className="block text-xs/6">{place.path}</span>
 			{place.names.map(({ source, translation }, index) => (
-				<span className="block" key={source}>
+				// 長い訳が法輪を覆わないように、2行までにする
+				<span className="line-clamp-2" key={source}>
 					<span lang="pi">{source}</span>
 					{translation && <span className="ms-3">{translation}</span>}
 					{index === place.names.length - 1 && (

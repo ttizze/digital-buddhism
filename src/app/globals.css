@@ -58,8 +58,9 @@
 		line-height: 1.6;
 	}
 
+	/* 答えた人には、部品が動き出す前から帯を出さない。帯に付けた flex より優先する */
 	html[data-analytics-consent] [data-analytics-consent-banner] {
-		display: none;
+		display: none !important;
 	}
 
 	/* Cookie の確認が出ている間は、その帯の分だけ下を空ける */
