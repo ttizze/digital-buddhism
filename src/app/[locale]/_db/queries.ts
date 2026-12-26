@@ -85,7 +85,6 @@ async function fetchSegmentsWithAnnotations(
 		])
 		.where("pageSegment.tipitakaPageId", "=", pageId)
 		.orderBy("pageSegment.number", "asc")
-		.orderBy("annotationSegment.id", "asc")
 		.execute();
 
 	const segmentsById = new Map<number, SegmentWithAnnotations>();
