@@ -32,7 +32,7 @@ export function LegalPage({
 					<Link
 						className="text-blue-600 hover:underline"
 						params={{ locale }}
-						to="/$locale/tipitaka"
+						to="/$locale"
 					>
 						Return to Home
 					</Link>

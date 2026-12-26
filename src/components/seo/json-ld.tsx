@@ -40,7 +40,7 @@ export function WebSiteJsonLd({ locale }: { locale: string }) {
 	const data: WithContext<WebSite> = {
 		"@context": "https://schema.org",
 		"@type": "WebSite",
-		name: "Tipiṭaka",
+		name: ORGANIZATION_DATA.name,
 		url: BASE_URL,
 		potentialAction: {
 			"@type": "SearchAction",

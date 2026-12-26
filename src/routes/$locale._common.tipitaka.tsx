@@ -1,6 +1,6 @@
 import { Await, createFileRoute } from "@tanstack/react-router";
 import { PUBLIC_PAGE_CACHE_HEADERS } from "@/app/_constants/public-page-cache";
-import { getHomeMetadata } from "@/app/[locale]/(common-layout)/_components/home/metadata";
+import { getTipitakaMetadata } from "@/app/[locale]/(common-layout)/_components/tipitaka-page-list/metadata";
 import { TipitakaPageList } from "@/app/[locale]/(common-layout)/_components/tipitaka-page-list/tipitaka-page-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getIndexData } from "./$locale/-index-data";
@@ -11,7 +11,9 @@ export const Route = createFileRoute("/$locale/_common/tipitaka")({
 		home: getIndexData({ data: { locale: params.locale } }),
 	}),
 	head: ({ params }) => {
-		const { title, description, alternates } = getHomeMetadata(params.locale);
+		const { title, description, alternates } = getTipitakaMetadata(
+			params.locale,
+		);
 
 		return {
 			meta: [

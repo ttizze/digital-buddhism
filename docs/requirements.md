@@ -81,7 +81,8 @@
 - 返金・チャージバックの一次対応は Polar の標準フローに従う
 
 ## 画面・ルート（代表）
-- `/[locale]`: `/[locale]/tipitaka` へリダイレクト
+- `/`: 言語設定またはブラウザの言語に合わせて `/[locale]` へリダイレクト
+- `/[locale]`: Digital Buddhism の公式トップ。活動の目的と作品を紹介する。経典の全文でできた法輪が目次になり、線を選ぶとその場所の経典を開ける
 - `/[locale]/tipitaka`: ティピタカの階層一覧
 - `/[locale]/tipitaka/[pageSlug]`: ページ詳細
 - `/[locale]/search`: 検索（title/content/user）

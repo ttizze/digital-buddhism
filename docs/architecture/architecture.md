@@ -46,7 +46,15 @@ Digital Buddhism は、Tipiṭakaの原文・翻訳・注釈を配信するCloud
 機能固有のUIや処理は `src/app` に置き、ルートファイルは入出力と境界の定義に
 集中させます。
 
-トップの `/$locale/tipitaka` は一覧取得のPromiseをloaderから返し、TanStack Routerの
+公式トップの `/$locale` は、経典の読み込みを待たずに表示します。法輪の線の長さと、
+各線が指すページ・見出しは、`bun run generate:canon-wheel` が `tipitaka-md` の全文から
+作ります。canvasが動き出すまでは、同じスクリプトが作る `public/home/wheel.svg` を
+表示します。線が指す場所の一覧は初めて線を選んだときに、見出しの訳は選んだページの
+分だけ読みます。本文やページの分割を変えたら、法輪も作り直します。作品は
+`src/app/[locale]/_components/home/works.tsx` に並べ、出典の線の番号は
+`canon-places.gen.json` にある同じ書物の線から選びます。
+
+経典一覧の `/$locale/tipitaka` は一覧取得のPromiseをloaderから返し、TanStack Routerの
 `Await`で解決します。一覧の取得中はヘッダー・見出しとツリー形状のスケルトンを
 先に表示し、取得後の一覧をSSRでストリーミングします。メタデータは一覧を待たずに
 生成します。一覧取得自体の処理時間やデータ量を減らす変更ではありません。
@@ -56,6 +64,8 @@ Digital Buddhism は、Tipiṭakaの原文・翻訳・注釈を配信するCloud
 開始し、メタデータの待ち合わせから外します。`Await`と`pendingComponent`は同じ
 shadcn `Skeleton`を使い、本文到着後に記事へ置き換えます。存在しない記事はloaderで
 404を返し、本文取得の失敗はエラー境界へ伝えます。Markdown出力は本文の解決を待ちます。
+URLの見出しへの移動は、本文の到着とハイドレーションで位置が変わるため、
+`ScrollToHeading`がページが落ち着くまで合わせ直します。
 
 ## 共有UI（`src/components`）
 

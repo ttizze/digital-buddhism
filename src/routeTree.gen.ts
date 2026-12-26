@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as LocaleIndexRouteImport } from './routes/$locale.index'
 import { Route as LocaleCommonRouteImport } from './routes/$locale._common'
 import { Route as LocaleMaintenanceRouteImport } from './routes/$locale.maintenance'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale.privacy'
@@ -24,7 +25,6 @@ import { Route as ApiSegmentGlossesRouteImport } from './routes/api/segment-glos
 import { Route as ApiSegmentTranslationsRouteImport } from './routes/api/segment-translations'
 import { Route as ApiTranslationJobsRouteImport } from './routes/api/translation-jobs'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
-import { Route as LocaleCommonIndexRouteImport } from './routes/$locale._common.index'
 import { Route as LocaleCommonHandleRouteImport } from './routes/$locale._common.$handle'
 import { Route as LocaleCommonSearchRouteImport } from './routes/$locale._common.search'
 import { Route as LocaleCommonTipitakaRouteImport } from './routes/$locale._common.tipitaka'
@@ -53,6 +53,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleRoute,
 } as any)
 const LocaleCommonRoute = LocaleCommonRouteImport.update({
   id: '/_common',
@@ -107,11 +112,6 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/auth/login',
   path: '/auth/login',
   getParentRoute: () => rootRouteImport,
-} as any)
-const LocaleCommonIndexRoute = LocaleCommonIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => LocaleCommonRoute,
 } as any)
 const LocaleCommonHandleRoute = LocaleCommonHandleRouteImport.update({
   id: '/$handle',
@@ -171,21 +171,21 @@ export interface FileRoutesByFullPath {
   '/api/segment-translations': typeof ApiSegmentTranslationsRoute
   '/api/translation-jobs': typeof ApiTranslationJobsRoute
   '/auth/login': typeof AuthLoginRoute
+  '/$locale/': typeof LocaleIndexRoute
   '/$locale/$handle': typeof LocaleCommonHandleRouteWithChildren
   '/$locale/search': typeof LocaleCommonSearchRoute
   '/$locale/tipitaka': typeof LocaleCommonTipitakaRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/sitemap/sitemap/{$id}.xml': typeof SitemapSitemapChar123idChar125DotxmlRoute
-  '/$locale/': typeof LocaleCommonIndexRoute
   '/$locale/$handle/edit': typeof LocaleCommonHandleEditRoute
   '/$locale/auth/login': typeof LocaleCommonAuthLoginRoute
   '/$locale/tipitaka/$pageSlug': typeof LocaleCommonTipitakaPageSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$locale': typeof LocaleCommonIndexRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/$locale': typeof LocaleIndexRoute
   '/$locale/maintenance': typeof LocaleMaintenanceRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/terms': typeof LocaleTermsRoute
@@ -222,12 +222,12 @@ export interface FileRoutesById {
   '/api/segment-translations': typeof ApiSegmentTranslationsRoute
   '/api/translation-jobs': typeof ApiTranslationJobsRoute
   '/auth/login': typeof AuthLoginRoute
+  '/$locale/': typeof LocaleIndexRoute
   '/$locale/_common/$handle': typeof LocaleCommonHandleRouteWithChildren
   '/$locale/_common/search': typeof LocaleCommonSearchRoute
   '/$locale/_common/tipitaka': typeof LocaleCommonTipitakaRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/sitemap/sitemap/{$id}.xml': typeof SitemapSitemapChar123idChar125DotxmlRoute
-  '/$locale/_common/': typeof LocaleCommonIndexRoute
   '/$locale/_common/$handle/edit': typeof LocaleCommonHandleEditRoute
   '/$locale/_common/auth/login': typeof LocaleCommonAuthLoginRoute
   '/$locale/_common/tipitaka_/$pageSlug': typeof LocaleCommonTipitakaPageSlugRoute
@@ -249,21 +249,21 @@ export interface FileRouteTypes {
     | '/api/segment-translations'
     | '/api/translation-jobs'
     | '/auth/login'
+    | '/$locale/'
     | '/$locale/$handle'
     | '/$locale/search'
     | '/$locale/tipitaka'
     | '/api/auth/$'
     | '/sitemap/sitemap/{$id}.xml'
-    | '/$locale/'
     | '/$locale/$handle/edit'
     | '/$locale/auth/login'
     | '/$locale/tipitaka/$pageSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$locale'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/$locale'
     | '/$locale/maintenance'
     | '/$locale/privacy'
     | '/$locale/terms'
@@ -299,12 +299,12 @@ export interface FileRouteTypes {
     | '/api/segment-translations'
     | '/api/translation-jobs'
     | '/auth/login'
+    | '/$locale/'
     | '/$locale/_common/$handle'
     | '/$locale/_common/search'
     | '/$locale/_common/tipitaka'
     | '/api/auth/$'
     | '/sitemap/sitemap/{$id}.xml'
-    | '/$locale/_common/'
     | '/$locale/_common/$handle/edit'
     | '/$locale/_common/auth/login'
     | '/$locale/_common/tipitaka_/$pageSlug'
@@ -355,6 +355,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRoute
     }
     '/$locale/_common': {
       id: '/$locale/_common'
@@ -433,13 +440,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$locale/_common/': {
-      id: '/$locale/_common/'
-      path: '/'
-      fullPath: '/$locale/'
-      preLoaderRoute: typeof LocaleCommonIndexRouteImport
-      parentRoute: typeof LocaleCommonRoute
-    }
     '/$locale/_common/$handle': {
       id: '/$locale/_common/$handle'
       path: '/$handle'
@@ -514,7 +514,6 @@ interface LocaleCommonRouteChildren {
   LocaleCommonHandleRoute: typeof LocaleCommonHandleRouteWithChildren
   LocaleCommonSearchRoute: typeof LocaleCommonSearchRoute
   LocaleCommonTipitakaRoute: typeof LocaleCommonTipitakaRoute
-  LocaleCommonIndexRoute: typeof LocaleCommonIndexRoute
   LocaleCommonAuthLoginRoute: typeof LocaleCommonAuthLoginRoute
   LocaleCommonTipitakaPageSlugRoute: typeof LocaleCommonTipitakaPageSlugRoute
 }
@@ -523,7 +522,6 @@ const LocaleCommonRouteChildren: LocaleCommonRouteChildren = {
   LocaleCommonHandleRoute: LocaleCommonHandleRouteWithChildren,
   LocaleCommonSearchRoute: LocaleCommonSearchRoute,
   LocaleCommonTipitakaRoute: LocaleCommonTipitakaRoute,
-  LocaleCommonIndexRoute: LocaleCommonIndexRoute,
   LocaleCommonAuthLoginRoute: LocaleCommonAuthLoginRoute,
   LocaleCommonTipitakaPageSlugRoute: LocaleCommonTipitakaPageSlugRoute,
 }
@@ -537,6 +535,7 @@ interface LocaleRouteChildren {
   LocaleMaintenanceRoute: typeof LocaleMaintenanceRoute
   LocalePrivacyRoute: typeof LocalePrivacyRoute
   LocaleTermsRoute: typeof LocaleTermsRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
 }
 
 const LocaleRouteChildren: LocaleRouteChildren = {
@@ -544,6 +543,7 @@ const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleMaintenanceRoute: LocaleMaintenanceRoute,
   LocalePrivacyRoute: LocalePrivacyRoute,
   LocaleTermsRoute: LocaleTermsRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
 }
 
 const LocaleRouteWithChildren =

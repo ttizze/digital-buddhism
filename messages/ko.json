@@ -1,4 +1,15 @@
 {
+	"Home": {
+		"description": "Digital Buddhism은 기술을 활용해 부처님의 가르침을 세계에 널리 알리는 프로젝트입니다. 불교 경전의 이야기를 영상과 만화로 만들고, 그 바탕이 된 팔리어 경전도 공개합니다.",
+		"mission": "Digital Buddhism은 기술을 활용해 부처님의 가르침을 세계에 널리 알리는 프로젝트입니다.",
+		"summary": "불교 경전의 이야기를 영상과 만화로 만듭니다.<br></br>그 바탕이 된 팔리어 경전도 읽을 수 있습니다.",
+		"videos": "영상",
+		"manga": "만화",
+		"canon": "경전",
+		"inProduction": "제작 중",
+		"watchVideo": "영상 보기",
+		"legend": "삼장과 주석서 등 전문 {count, number}자.<br></br>바큇살은 본문, 테두리는 주석, 중심은 초전법륜경입니다.<br></br>선을 선택하면 그 자리의 경전을 읽을 수 있습니다."
+	},
 	"StartButton": {
 		"start": "시작하기",
 		"accessibleLabel": "로그인하고 시작하기"

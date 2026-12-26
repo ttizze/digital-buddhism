@@ -47,7 +47,11 @@ describe("TanStack StartのSEOルート生成", () => {
 		expect(await countPublicPages()).toBe(2);
 		const entries = await generateSitemapEntries(0);
 		expect(entries.some((entry) => entry.url.includes("/stored"))).toBe(true);
-		expect(entries.some((entry) => entry.url.endsWith("/en"))).toBe(false);
+		const home = entries.find((entry) => entry.url.endsWith("/en"));
+		expect(home?.alternates.languages.ja).toMatch(/\/ja$/);
+		expect(entries.some((entry) => entry.url.endsWith("/en/tipitaka"))).toBe(
+			true,
+		);
 		expect(entries.some((entry) => entry.url.endsWith("/en/search"))).toBe(
 			true,
 		);

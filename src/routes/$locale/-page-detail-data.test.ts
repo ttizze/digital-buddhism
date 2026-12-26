@@ -23,7 +23,7 @@ vi.mock(
 	() => ({ readPageContentData: readPageContentDataMock }),
 );
 
-const { getPageDetailData, getPageMarkdownData } =
+const { getHeadingTranslations, getPageDetailData, getPageMarkdownData } =
 	await import("./-page-detail-data");
 
 const input = { locale: "ja", pageSlug: "vinaya-pitaka" };
@@ -101,5 +101,74 @@ describe("getPageDetailData", () => {
 			"Body",
 		);
 		expect(readPageContentDataMock).toHaveBeenCalledWith("vinaya-pitaka", "ja");
+	});
+});
+
+describe("getHeadingTranslations", () => {
+	const segment = {
+		pageId: 1,
+		textLevel: "MULA",
+		annotations: [],
+	} as const;
+	const heading = (number: number, value: string) => ({
+		type: "heading",
+		depth: 4,
+		data: { hProperties: { "data-number-id": String(number) } },
+		children: [{ type: "text", value }],
+	});
+
+	it("題名と、記事画面と同じアンカーごとの見出しの訳を返す", async () => {
+		readPageContentDataMock.mockReset().mockResolvedValue({
+			content: Promise.resolve({
+				...pageData,
+				pageDetail: {
+					...pageData.pageDetail,
+					mdastJson: {
+						type: "root",
+						children: [
+							heading(1, "6. Aṅgulimālasuttaṃ"),
+							heading(2, "7. Piyajātikasuttaṃ"),
+						],
+					},
+					segments: [
+						{
+							...segment,
+							id: 10,
+							number: 0,
+							text: "4. Rājavaggo",
+							translationText: "4. 王品",
+						},
+						{
+							...segment,
+							id: 11,
+							number: 1,
+							text: "6. Aṅgulimālasuttaṃ",
+							translationText: "6. アングリマーラ経",
+						},
+						{
+							...segment,
+							id: 12,
+							number: 2,
+							text: "7. Piyajātikasuttaṃ",
+							translationText: null,
+						},
+					],
+				},
+			}),
+		});
+
+		await expect(getHeadingTranslations({ data: input })).resolves.toEqual({
+			title: "4. 王品",
+			headings: {
+				"6-aṅgulimālasuttaṃ": "6. アングリマーラ経",
+				"7-piyajātikasuttaṃ": null,
+			},
+		});
+	});
+
+	it("存在しないページでは null を返す", async () => {
+		readPageContentDataMock.mockReset().mockResolvedValue(null);
+
+		await expect(getHeadingTranslations({ data: input })).resolves.toBeNull();
 	});
 });
