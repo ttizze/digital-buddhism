@@ -46,6 +46,8 @@ export type WheelMotion = WheelPose & {
 	carved: number;
 	/** 中心から外へ伝わる波の半径。外枠を越えると見えない */
 	wave: number;
+	/** 最初の波が外へ抜けたか。抜けるまでは、ひとりでに回らない */
+	hasFirstWavePassed: boolean;
 };
 
 const TURNING_SPEED = 0.07;
@@ -75,6 +77,7 @@ export const INITIAL_MOTION: WheelMotion = {
 	carved: 0,
 	// 彫り終えたころに、最初の波が中心から出る
 	wave: WAVE.end - WAVE.speed * (CARVED.end / CARVED.speed),
+	hasFirstWavePassed: false,
 };
 
 /**
@@ -94,6 +97,9 @@ export function advanceMotion(
 	const focusedLines = findFocusedLines(focus, lines);
 	const litSpokes = new Set(focusedLines.map(({ spoke }) => spoke));
 	const [lightX, lightY, lightZ] = findLight(grip?.to ?? pointer);
+	const wave = isInstant
+		? WAVE.outside
+		: advanceWave(motion.wave, isResting, seconds);
 
 	return {
 		...(grip
@@ -110,9 +116,10 @@ export function advanceMotion(
 		),
 		marks: advanceMarks(motion.marks, focusedLines, seconds),
 		carved: Math.min(CARVED.end, motion.carved + CARVED.speed * seconds),
-		wave: isInstant
-			? WAVE.outside
-			: advanceWave(motion.wave, isResting, seconds),
+		wave,
+		hasFirstWavePassed:
+			motion.hasFirstWavePassed ||
+			(motion.wave < WAVE.outside && wave >= WAVE.outside),
 	};
 }
 
@@ -183,7 +190,7 @@ function turnFreely(
 	approach: (from: number, to: number) => number,
 ): Turn {
 	const isTurning =
-		motion.carved === CARVED.end &&
+		motion.hasFirstWavePassed &&
 		focus.kind === "none" &&
 		Number.isFinite(seconds);
 	const turning = isTurning ? approach(motion.turning, TURNING_SPEED) : 0;

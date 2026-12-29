@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import lengths from "./canon-lengths.gen.json";
-import { buildWheelSheets, RIM, spokeAngle } from "./wheel-lines";
+import { buildWheelSheets, JEWEL, RIM, spokeAngle } from "./wheel-lines";
 import {
 	advanceMotion,
 	INITIAL_MOTION,
@@ -76,27 +76,32 @@ function alongRim(from: number, to: number): ScreenPoint[] {
 }
 
 describe("法輪の動き", () => {
-	it("線を彫っている間は回らず、彫り終えてから回り始める", () => {
-		let motion = INITIAL_MOTION;
-		let next = play(motion, resting, FRAME);
-		while (next.carved > motion.carved) {
-			motion = next;
-			next = play(motion, resting, FRAME);
+	it("線を彫り終え、最初の波が外へ抜けてから、時計回りに回り始める", () => {
+		const frames = [INITIAL_MOTION];
+		for (let time = 0; time < 8; time += FRAME) {
+			frames.push(play(frames.at(-1) ?? INITIAL_MOTION, resting, FRAME));
 		}
 
-		expect(motion.spin).toBe(0);
-		expect(play(motion, resting, 1).spin).toBeGreaterThan(0);
+		const waving = frames.find(({ wave }) => wave < RIM.outer);
+		const started = frames.find(({ spin }) => spin !== 0);
+		expect(waving?.spin).toBe(0);
+		expect(started?.spin).toBeGreaterThan(0);
+		expect(started?.carved).toBe(frames.at(-1)?.carved);
+		expect(started?.wave).toBeGreaterThan(JEWEL.tip);
 	});
 
-	it("何も選んでいない間は、時計回りに回り続ける", () => {
-		const after = play(INITIAL_MOTION, resting, 10);
+	it("回り始めた後は、次の波が伝わる間も回り続ける", () => {
+		const waving = play(INITIAL_MOTION, resting, 11);
+		expect(waving.wave).toBeLessThan(RIM.outer);
 
-		expect(after.spin).toBeGreaterThan(0.5);
-		expect(isSettled(after, play(after, resting, FRAME))).toBe(false);
+		const next = play(waving, resting, FRAME);
+		expect(next.spin).toBeGreaterThan(waving.spin);
+		expect(isSettled(waving, next)).toBe(false);
 	});
 
-	it("線を選ぶと、その場で止まって線が光り、離れると消える", () => {
-		const turning = play(INITIAL_MOTION, resting, 3);
+	it("線を選ぶと、その場で止まって線が光り、離れると消えてまた回る", () => {
+		const turning = play(INITIAL_MOTION, resting, 6);
+		expect(turning.spin).toBeGreaterThan(0);
 
 		const chosen = play(turning, choosing, 3);
 		expect(chosen.spin).toBe(turning.spin);
@@ -106,6 +111,7 @@ describe("法輪の動き", () => {
 		const released = play(chosen, resting, 2);
 		expect(released.marks.size).toBe(0);
 		expect(released.lit[2]).toBeCloseTo(0, 2);
+		expect(released.spin).toBeGreaterThan(chosen.spin);
 	});
 
 	it("止まった後で隣の線へ移っても、前の線の色は残らない", () => {
