@@ -82,7 +82,9 @@ describe("法輪の動き", () => {
 			frames.push(play(frames.at(-1) ?? INITIAL_MOTION, resting, FRAME));
 		}
 
+		const waving = frames.find(({ wave }) => wave < RIM.outer);
 		const started = frames.find(({ spin }) => spin !== 0);
+		expect(waving?.spin).toBe(0);
 		expect(started?.spin).toBeGreaterThan(0);
 		expect(started?.carved).toBe(frames.at(-1)?.carved);
 		expect(started?.wave).toBeGreaterThan(JEWEL.tip);
