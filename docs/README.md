@@ -7,6 +7,7 @@
 作業計画は Plans、作業手順は HowTo、意思決定の記録は ADR にまとめます。
 
 - **要件**: `requirements.md`
+- **日本語訳の用語集**: `translation-glossary-ja.md`
 - **アーキテクチャ**: `architecture/architecture.md`
 - **規約**: `architecture/conventions`: アーキテクチャ・設計・運用の規約
 - **ADR**: `adr/README.md`
