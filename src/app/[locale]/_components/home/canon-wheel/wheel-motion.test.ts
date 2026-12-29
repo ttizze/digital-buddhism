@@ -76,6 +76,18 @@ function alongRim(from: number, to: number): ScreenPoint[] {
 }
 
 describe("法輪の動き", () => {
+	it("線を彫っている間は回らず、彫り終えてから回り始める", () => {
+		let motion = INITIAL_MOTION;
+		let next = play(motion, resting, FRAME);
+		while (next.carved > motion.carved) {
+			motion = next;
+			next = play(motion, resting, FRAME);
+		}
+
+		expect(motion.spin).toBe(0);
+		expect(play(motion, resting, 1).spin).toBeGreaterThan(0);
+	});
+
 	it("何も選んでいない間は、時計回りに回り続ける", () => {
 		const after = play(INITIAL_MOTION, resting, 10);
 

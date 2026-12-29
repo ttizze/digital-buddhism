@@ -182,7 +182,10 @@ function turnFreely(
 	seconds: number,
 	approach: (from: number, to: number) => number,
 ): Turn {
-	const isTurning = focus.kind === "none" && Number.isFinite(seconds);
+	const isTurning =
+		motion.carved === CARVED.end &&
+		focus.kind === "none" &&
+		Number.isFinite(seconds);
 	const turning = isTurning ? approach(motion.turning, TURNING_SPEED) : 0;
 	const slowed = motion.momentum * Math.exp(-seconds * FRICTION);
 	const momentum = Math.abs(slowed) < 0.01 ? 0 : slowed;
