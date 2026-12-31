@@ -5,7 +5,12 @@ export default defineConfig({
 	test: {
 		globals: true,
 		slowTestThreshold: 1000,
-		exclude: ["**/.worktrees/**", "**/node_modules/**", "**/dist/**"],
+		exclude: [
+			"**/.worktree/**",
+			"**/.worktrees/**",
+			"**/node_modules/**",
+			"**/dist/**",
+		],
 		env: {
 			// 外部DBの環境変数を使わず、integration testごとに一時file DBを設定する
 			TURSO_DATABASE_URL: "",
